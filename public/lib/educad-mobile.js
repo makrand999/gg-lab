@@ -545,6 +545,8 @@
     var toggleCoords = ctx.toggleCoords || function () {};
     var coordsOn = ctx.coordsOn || function () { return true; };
     var demosVisible = ctx.demosVisible || function () { return true; };
+    var getModels = ctx.getModels || null;
+    var getTutorials = ctx.getTutorials || null;
     var candidatesAt = ctx.candidatesAt || function () { return []; };
     var inspectChoice = ctx.inspectChoice || function () {};
     var openSettings = ctx.openSettings || function () {};
@@ -978,31 +980,52 @@
       });
       return b;
     }
-    var demoSection = menuSection('Demos');
-    var DEMOS = [
-      ['line', 'Line Rotation'],
-      ['points', 'Quadrant Points'],
-      ['prism', 'Hex Prism'],
-      ['3view', '3-View Prism'],
-      ['square', 'Profile Square']
-    ];
-    DEMOS.forEach(function (d) {
-      demoSection.appendChild(menuButton(d[1], function () {
-        loadDemo(d[0]);
-        closeMenu();
-      }));
-    });
+    var tutSection = menuSection('Tutorials');
+    var demoSection = menuSection('Models');
+    function populateLearnSections() {
+      while (tutSection.children.length > 1) tutSection.removeChild(tutSection.lastChild);
+      while (demoSection.children.length > 1) demoSection.removeChild(demoSection.lastChild);
+      var tutGroups = typeof getTutorials === 'function' ? getTutorials() : null;
+      if (Array.isArray(tutGroups) && tutGroups.length) {
+        tutGroups.forEach(function (g) {
+          (g.items || []).forEach(function (item) {
+            tutSection.appendChild(menuButton(item.title, function () {
+              startTutorial(item.id);
+              closeMenu();
+            }));
+          });
+        });
+      } else {
+        [['square', 'Profile Square'], ['prism', 'Hex Prism']].forEach(function (t) {
+          tutSection.appendChild(menuButton(t[1], function () {
+            startTutorial(t[0]);
+            closeMenu();
+          }));
+        });
+      }
+      var modGroups = typeof getModels === 'function' ? getModels() : null;
+      if (Array.isArray(modGroups) && modGroups.length) {
+        modGroups.forEach(function (g) {
+          (g.items || []).forEach(function (item) {
+            demoSection.appendChild(menuButton(item.title, function () {
+              loadDemo(item.id);
+              closeMenu();
+            }));
+          });
+        });
+      } else {
+        [['line', 'Line Rotation'], ['points', 'Quadrant Points'],
+          ['prism', 'Hex Prism'], ['3view', '3-View Prism'], ['square', 'Profile Square']
+        ].forEach(function (d) {
+          demoSection.appendChild(menuButton(d[1], function () {
+            loadDemo(d[0]);
+            closeMenu();
+          }));
+        });
+      }
+    }
+    populateLearnSections();
     var sheetSection = menuSection('Sheet');
-    var tutRow = document.createElement('div');
-    tutRow.className = 'mobile-menu-rownote';
-    var btnTutSquare = menuButton('Tutorial: Square', function () {
-      startTutorial('square');
-      closeMenu();
-    });
-    var btnTutPrism = menuButton('Tutorial: Prism', function () {
-      startTutorial('prism');
-      closeMenu();
-    });
     var btnClear = menuButton('Clear sheet', function () {
       clearSheet();
       closeMenu();
@@ -1015,8 +1038,6 @@
       openSettings();
       closeMenu();
     });
-    sheetSection.appendChild(btnTutSquare);
-    sheetSection.appendChild(btnTutPrism);
     sheetSection.appendChild(btnClear);
     sheetSection.appendChild(btnCheck);
     sheetSection.appendChild(btnSettings);
@@ -1059,6 +1080,7 @@
         doLogout();
       }));
     }
+    menu.appendChild(tutSection);
     menu.appendChild(demoSection);
     menu.appendChild(sheetSection);
     var poseMenuSection = menuSection('Pose options');
@@ -1070,13 +1092,10 @@
     menu.appendChild(displaySection);
     if (acctSection) menu.appendChild(acctSection);
     function refreshMenu() {
+      populateLearnSections();
       poseMenuSection.hidden = getMode() !== 'pose';
       demoSection.style.display = demosVisible() ? '' : 'none';
-      btnTutSquare.disabled = false;
-      btnTutPrism.disabled = false;
       btnClear.disabled = false;
-      btnTutSquare.title = '';
-      btnTutPrism.title = '';
       btnClear.title = '';
       btnGrid.setAttribute('aria-pressed', String(isGridOn()));
       btnPlanes.setAttribute('aria-pressed', String(planesOn()));
@@ -1766,6 +1785,7 @@
           if (a.active) cls += ' is-active';
           if (a.close) cls += ' mobile-draw-close';
           var b = button(a.label, a.aria || a.label, cls);
+          if (a.id === 'bank-op' && a.payload) b.setAttribute('data-bank-action', String(a.payload));
           b.addEventListener('click', function () { drawAction(a.id, a.payload); });
           row.appendChild(b);
         });

@@ -496,9 +496,10 @@
       '<div class="drafting-issues" hidden role="region" aria-label="3D reconstruction issues">' +
       '<button type="button" class="drafting-issues-toggle" aria-expanded="false" aria-controls="drafting-issues-list">3D issues (0)</button>' +
       '<ul id="drafting-issues-list" class="drafting-issues-list" hidden></ul></div>' +
-      '<div class="drafting-options"><label>Draw in <select aria-label="Drawing view"><option value="AUTO">Auto view</option><option value="ELEVATION">Front</option><option value="PLAN">Top</option><option value="PROFILE">Side</option></select></label>' +
-      '<label>Line style <select aria-label="Line style"><option value="A">Visible</option><option value="B">Thin</option><option value="E">Hidden</option><option value="G">Centre</option><option value="K">Construction</option></select></label>' +
-      '<button type="button" data-action="layout" aria-pressed="false">3 views</button><select aria-label="Side view"><option value="left">Left side</option><option value="right">Right side</option></select></div>' +
+      '<div class="drafting-options"><label data-edit-only>Draw in <select aria-label="Drawing view"><option value="AUTO">Auto view</option><option value="ELEVATION">Front</option><option value="PLAN">Top</option><option value="PROFILE">Side</option></select></label>' +
+      '<label data-edit-only>Line style <select aria-label="Line style"><option value="A">Visible</option><option value="B">Thin</option><option value="E">Hidden</option><option value="G">Centre</option><option value="K">Construction</option></select></label>' +
+      '<button type="button" data-action="layout" aria-pressed="false">3 views</button>' +
+      '<label data-side-wrap>Side view <select aria-label="Side view"><option value="left">Left side</option><option value="right">Right side</option></select></label></div>' +
       '<div class="drafting-selection" hidden><span class="drafting-selection-name"></span>' +
       '<span class="drafting-project-actions">Project to <button type="button" data-target="ELEVATION">Front</button><button type="button" data-target="PLAN">Top</button><button type="button" data-target="PROFILE">Side</button></span>' +
       '<button type="button" data-action="edit-selection" aria-expanded="false">Edit</button></div>' +
@@ -537,8 +538,102 @@
         if (items[i].offsetParent !== null) { items[i].focus(); break; }
       }
     }
+    var learnTab = 'tutorials';
+    var learnCatalog = options.learnCatalog || null;
+    function renderLearnPopover() {
+      if (!learnCatalog || !learnMenu) return;
+      var showTuts = typeof learnCatalog.showTutorials === 'function' ? !!learnCatalog.showTutorials() : true;
+      var showModels = typeof learnCatalog.showDemos === 'function' ? !!learnCatalog.showDemos() : true;
+      if (!showTuts && !showModels) {
+        learnMenu.replaceChildren();
+        learnLaunch.hidden = true;
+        closeLearn(false);
+        return;
+      }
+      if (learnTab === 'tutorials' && !showTuts) learnTab = 'models';
+      if (learnTab === 'models' && !showModels) learnTab = 'tutorials';
+      learnMenu.classList.add('is-tabbed');
+      learnMenu.replaceChildren();
+
+      var tabs = document.createElement('div');
+      tabs.className = 'learn-tabs';
+      tabs.setAttribute('role', 'tablist');
+      function addTab(id, label) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'learn-tab' + (learnTab === id ? ' is-active' : '');
+        b.setAttribute('role', 'tab');
+        b.setAttribute('aria-selected', String(learnTab === id));
+        b.textContent = label;
+        b.addEventListener('click', function () {
+          learnTab = id;
+          renderLearnPopover();
+        });
+        tabs.appendChild(b);
+      }
+      if (showTuts) addTab('tutorials', 'Tutorials');
+      if (showModels) addTab('models', 'Models');
+      learnMenu.appendChild(tabs);
+
+      var listEl = document.createElement('div');
+      listEl.className = 'learn-list';
+      var groups = learnTab === 'tutorials' ?
+        (typeof learnCatalog.tutorials === 'function' ? learnCatalog.tutorials() : []) :
+        (typeof learnCatalog.models === 'function' ? learnCatalog.models() : []);
+      groups.forEach(function (g) {
+        var sec = document.createElement('div');
+        sec.className = 'learn-group';
+        var hd = document.createElement('div');
+        hd.className = 'learn-group-title';
+        hd.textContent = g.name;
+        sec.appendChild(hd);
+        (g.items || []).forEach(function (item) {
+          var row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'learn-item';
+          var top = document.createElement('span');
+          top.className = 'learn-item-top';
+          var title = document.createElement('span');
+          title.className = 'learn-item-title';
+          title.textContent = item.title;
+          top.appendChild(title);
+          var badges = Array.isArray(item.badges) ? item.badges : (item.badge ? [item.badge] : []);
+          if (badges.length) {
+            var bw = document.createElement('span');
+            bw.className = 'learn-item-badges';
+            badges.slice(0, 3).forEach(function (bg) {
+              var sp = document.createElement('span');
+              sp.className = 'learn-badge';
+              sp.textContent = bg;
+              bw.appendChild(sp);
+            });
+            top.appendChild(bw);
+          }
+          row.appendChild(top);
+          if (item.subtitle) {
+            var sub = document.createElement('span');
+            sub.className = 'learn-item-sub';
+            sub.textContent = item.subtitle;
+            row.appendChild(sub);
+          }
+          row.addEventListener('click', function () {
+            closeLearn(false);
+            if (learnTab === 'tutorials' && typeof learnCatalog.onTutorial === 'function') {
+              learnCatalog.onTutorial(item.id);
+            } else if (learnTab === 'models' && typeof learnCatalog.onModel === 'function') {
+              learnCatalog.onModel(item.id);
+            }
+          });
+          sec.appendChild(row);
+        });
+        listEl.appendChild(sec);
+      });
+      learnMenu.appendChild(listEl);
+    }
     function setLearnVisible(show) {
-      if (!options.learn || !learnLaunch || !learnMenu.children.length) return;
+      if (!options.learn || !learnLaunch) return;
+      if (learnCatalog) renderLearnPopover();
+      if (!learnMenu.children.length) { learnLaunch.hidden = true; return; }
       learnLaunch.hidden = !show;
       if (!show) closeLearn(false);
     }
@@ -546,7 +641,7 @@
     var sheetSettings = document.getElementById('settings-sheet'), bar = document.querySelector('.demo-bar');
     if (bar) {
       bar.querySelectorAll('.clean-select-wrap').forEach(function (el) {
-        if (learnSelectors) {
+        if (learnSelectors && !learnCatalog) {
           var select = el.querySelector('select');
           var label = select && (select.id === 'sel-demo' ? 'Examples' : select.id === 'sel-tut' ? 'Tutorials' : '');
           if (label) {
@@ -557,6 +652,8 @@
             }
           }
           learnMenu.appendChild(el);
+        } else if (learnCatalog) {
+          el.hidden = true;
         } else if (sheetSettings) sheetSettings.appendChild(el);
       });
       if (sheetSettings) {
@@ -569,6 +666,7 @@
       }
       bar.querySelectorAll('.bar-divider').forEach(function (el) { el.remove(); });
     }
+    if (learnSelectors && learnCatalog) renderLearnPopover();
     if (learnSelectors && learnMenu.children.length) learnLaunch.hidden = false;
     learnMenu.addEventListener('change', function (event) {
       if (event.target && event.target.tagName === 'SELECT') closeLearn(true);
@@ -1005,10 +1103,13 @@
       toolHint.textContent = lineHint; toolHint.hidden = !lineHint;
       if (!editing) { closeMenu(); closeLearn(false); }
       roleSelect.value = activeRole; roleSelect.disabled = !authoring;
+      if (roleSelect.parentNode) roleSelect.parentNode.hidden = !menuDrawing();
       styleSelect.value = style; styleSelect.disabled = !editing;
       control('[data-action="layout"]').setAttribute('aria-pressed', String(m.three));
       control('[data-action="layout"]').disabled = !editing;
-      sideSelect.hidden = !m.three; sideSelect.value = m.side; sideSelect.disabled = !editing;
+      if (sideSelect.parentNode && sideSelect.parentNode.hasAttribute('data-side-wrap')) sideSelect.parentNode.hidden = !m.three;
+      else sideSelect.hidden = !m.three;
+      sideSelect.value = m.side; sideSelect.disabled = !editing;
       roleSelect.querySelector('[value="PROFILE"]').disabled = !m.three;
       var counts = options.history.counts();
       root.querySelector('[data-action="undo"]').disabled = !editing || !counts.undo;
@@ -1108,6 +1209,7 @@
     styleSelect.addEventListener('change', function () {
       style = styleSelect.value; var e = entity();
       if (editMode() && tool === 'select' && e && e.type !== 'POINT' && !e.locked) transaction(function () { h.table.update(e.id, { bisCode: style }); });
+      if (typeof options.onStyleChange === 'function') options.onStyleChange(style);
       redraw();
     });
     sideSelect.addEventListener('change', function () { setLayout(true, sideSelect.value); });
@@ -1182,6 +1284,7 @@
     var typed = '';
     window.addEventListener('keydown', function (event) {
       if (issuesPanel.contains(event.target)) return;
+      if (document.body && document.body.classList.contains('tutorial-active')) return;
 
 
       if (window.EduCADMobile && window.EduCADMobile.splitActive()) {
@@ -1394,11 +1497,12 @@
       currentTool: function () { return tool; },
       startTool: function (value) { if (!Object.prototype.hasOwnProperty.call(labels, value)) return false; setTool(value); return tool === value; },
       setLearnVisible: setLearnVisible,
+      refreshLearn: renderLearnPopover,
       setStyle: function (value) { style = value; styleSelect.value = value; },
       select: function (id) { selected = id; solidSelection = null; sync(); redraw(); },
       selectSolid: function (value) { selected = null; solidSelection = value; sync(); options.redrawDynamic(cursor); if (h.solid) h.solid.scheduleDraw(); },
       validation: function () { return validation; },
-      modeChanged: function () { cancel(); selected = null; solidSelection = null; sync(); if (h.orthographicView) h.orthographicView.sync(); else if (!solidVisible && h.spatialView) h.spatialView.panel.hidden = true; },
+      modeChanged: function () { cancel(); selected = null; solidSelection = null; sync(); if (learnCatalog) renderLearnPopover(); if (h.orthographicView) h.orthographicView.sync(); else if (!solidVisible && h.spatialView) h.spatialView.panel.hidden = true; },
       projectCopies: function (ent, posed) { return profileCopies(ent, h.solidMm, posed, map()); }
     };
   }

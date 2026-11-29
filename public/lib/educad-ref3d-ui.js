@@ -3,6 +3,14 @@
       var SIZE = 220;
       var widget = null;
 
+      function refreshAppearance() {
+        var solid = window.educadHandle && window.educadHandle.solid;
+        if (widget && solid) {
+          EduCADSolid.setAppearance(widget.state, solid.state);
+          widget.scheduleDraw();
+        }
+      }
+
       function hide() {
         if (widget && typeof widget.dispose === 'function') {
           try { widget.dispose(); } catch (err) {                    }
@@ -33,14 +41,14 @@
         card.style.right = '12px';
         card.style.bottom = '12px';
         card.style.zIndex = '55';
-        card.style.background = '#fff';
-        card.style.border = '1px solid #b9b9b9';
+        card.style.background = 'var(--edu-surface, #fff)';
+        card.style.border = '1px solid var(--edu-border, #b9b9b9)';
         card.style.borderRadius = '6px';
         card.style.boxShadow = '0 4px 16px rgba(0,0,0,0.12)';
         card.style.padding = '8px 10px 10px';
         card.style.fontFamily = 'Verdana, Geneva, Tahoma, sans-serif';
         card.style.fontSize = '12px';
-        card.style.color = '#222';
+        card.style.color = 'var(--edu-text, #222)';
         var head = document.createElement('div');
         head.style.display = 'flex';
         head.style.justifyContent = 'space-between';
@@ -57,7 +65,7 @@
         x.style.background = 'none';
         x.style.cursor = 'pointer';
         x.style.fontSize = '16px';
-        x.style.color = '#222';
+        x.style.color = 'inherit';
         x.addEventListener('click', hide);
         head.appendChild(title);
         head.appendChild(x);
@@ -68,7 +76,7 @@
           note.style.maxWidth = SIZE + 'px';
           note.style.marginBottom = '6px';
           note.style.fontSize = '11px';
-          note.style.color = '#795000';
+          note.style.color = 'var(--edu-warm, #795000)';
           note.textContent = 'Partial reference: ' + (preview.label || 'Some drawing geometry remains unresolved.');
           card.appendChild(note);
         }
@@ -78,7 +86,7 @@
         host.style.height = SIZE + 'px';
         card.appendChild(host);
         var foot = document.createElement('div');
-        foot.style.color = '#777';
+        foot.style.color = 'var(--edu-muted, #777)';
         foot.style.fontSize = '11px';
         foot.style.marginTop = '6px';
         foot.textContent =
@@ -87,6 +95,7 @@
         document.body.appendChild(card);
         try {
           widget = EduCADSolid.mountSolidWidget(host, { size: SIZE, x: 0, y: 0 });
+          refreshAppearance();
           if (widget && widget.el && widget.el.style) {
 
 
@@ -107,7 +116,7 @@
         return true;
       }
 
-      window.educadRef3d = { show: show, hide: hide };
+      window.educadRef3d = { show: show, hide: hide, refreshAppearance: refreshAppearance };
     })();
 
     (function deepLink() {

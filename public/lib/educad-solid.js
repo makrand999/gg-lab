@@ -14,13 +14,46 @@
     return (theme && typeof theme.color === 'function') ? theme.color(name) : fallback;
   }
 
+  function setAppearance(st, prefs) {
+    st.modelStyle = prefs.modelStyle;
+    st.modelColor = prefs.modelColor;
+    st.modelCustomColor = prefs.modelCustomColor;
+  }
+
+  function customShading(hex) {
+    var rgb = parseInt(hex.slice(1), 16);
+    var r = (rgb >> 16) / 255, g = (rgb >> 8 & 255) / 255, b = (rgb & 255) / 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b);
+    var d = max - min, light = (max + min) / 2, hue = 0, sat = 0;
+    if (d) {
+      sat = d / (1 - Math.abs(2 * light - 1));
+      if (max === r) hue = (g - b) / d;
+      else if (max === g) hue = (b - r) / d + 2;
+      else hue = (r - g) / d + 4;
+    }
+    return { hue: (hue * 60 + 360) % 360, sat: sat * 100, base: light * 60, range: light * 40 + (1 - light) * 5 };
+  }
+
+  var MODEL_HUES = { teal: 172, blue: 212, amber: 38, graphite: 210 };
+
   function themeFaces(st) {
     var theme = THEME_ROOT && THEME_ROOT.EduCADTheme;
     var faces = theme && typeof theme.faceShading === 'function' ? theme.faceShading() : null;
-    var hues = { teal: 172, blue: 212, amber: 38 };
-    var hue = st && (st.inspection || st.posing) && hues[st.modelColor];
+    if (st.modelColor === 'custom' && /^#[a-f0-9]{6}$/i.test(st.modelCustomColor)) return customShading(st.modelCustomColor);
+    var hue = MODEL_HUES[st.modelColor];
     if (typeof hue !== 'number') return faces;
-    return { hue: hue, sat: 58, base: faces && faces.base < 50 ? 22 : 42, range: 25 };
+    return { hue: hue, sat: st.modelColor === 'graphite' ? 6 : 58, base: faces && faces.base < 50 ? 22 : 42, range: 25 };
+  }
+
+  function modelInk(st, fallback) {
+    if (!st.modelColor || st.modelColor === 'theme') return fallback;
+    var faces = themeFaces(st);
+    if (!faces) return fallback;
+    var light = faces.base + faces.range;
+    var theme = THEME_ROOT && THEME_ROOT.EduCADTheme;
+    var dark = theme && theme.faceShading && theme.faceShading().base < 50;
+    return 'hsl(' + faces.hue + ', ' + faces.sat + '%, ' +
+      (dark ? Math.max(70, light) : Math.min(38, light)) + '%)';
   }
 
 
@@ -1397,7 +1430,7 @@
     }
   }
 
-  function drawEdgePass(ctx, st, edges, wantHidden, pts, conics, runs, cx, cy, inspect) {
+  function drawEdgePass(ctx, st, edges, wantHidden, pts, conics, runs, cx, cy, inspect, ink) {
     var hidden = !!wantHidden;
     var drew = false;
     ctx.beginPath();
@@ -1410,7 +1443,7 @@
         e.a, e.b, pts, cx, cy, runs);
     }
     if (!drew) return;
-    ctx.strokeStyle = themeColor('solidLine', LINE_COLOR);
+    ctx.strokeStyle = ink;
     ctx.globalAlpha = hidden ? (inspect ? 0.32 : HIDDEN_OPACITY) : 1;
     ctx.lineWidth = hidden && inspect ? 1.15 : LINE_WIDTH_PX;
     if (typeof ctx.setLineDash === 'function') {
@@ -1430,9 +1463,9 @@
     return used;
   }
 
-  function drawDots(ctx, st, g, pts, edges, dots, cx, cy, inspect) {
+  function drawDots(ctx, st, g, pts, edges, dots, cx, cy, inspect, ink) {
     var used = faceVertexIds(g);
-    ctx.fillStyle = themeColor('solidVertex', VERTEX_FILL);
+    ctx.fillStyle = ink;
     if (!inspect) {
       var any = false;
       ctx.beginPath();
@@ -1530,7 +1563,7 @@
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    var wireframe = (inspect || st.posing) && st.modelStyle === 'wireframe';
+    var wireframe = st.modelStyle === 'wireframe';
     if (!wireframe) drawFaces(ctx, st, g, pts, conics, runs, cx, cy);
     var standalone = [];
     var edgeFaces = g.edgeFaces || [];
@@ -1538,15 +1571,17 @@
       var f = edgeFaces[edges[e].index];
       if (!f || f.length === 0) standalone.push(edges[e]);
     }
-    if (inspect || wireframe) {
-      drawEdgePass(ctx, st, edges, true, pts, conics, runs, cx, cy, true);
-      drawEdgePass(ctx, st, edges, false, pts, conics, runs, cx, cy, true);
-    } else {
-      drawEdgePass(ctx, st, standalone, true, pts, conics, runs, cx, cy, false);
-      drawEdgePass(ctx, st, standalone, false, pts, conics, runs, cx, cy, false);
+    var showEdges = wireframe || st.modelStyle === 'outlined' || (!st.modelStyle && inspect);
+    var strokes = showEdges ? edges : standalone;
+    var lineInk = themeColor('solidLine', LINE_COLOR), dotInk = themeColor('solidVertex', VERTEX_FILL);
+    if (wireframe || !g.faces.length) {
+      lineInk = modelInk(st, lineInk);
+      dotInk = modelInk(st, dotInk);
     }
+    drawEdgePass(ctx, st, strokes, true, pts, conics, runs, cx, cy, showEdges, lineInk);
+    drawEdgePass(ctx, st, strokes, false, pts, conics, runs, cx, cy, showEdges, lineInk);
     drawSectionOutlines(ctx, st, cx, cy);
-    drawDots(ctx, st, g, pts, edges, dots, cx, cy, inspect);
+    drawDots(ctx, st, g, pts, edges, dots, cx, cy, inspect, dotInk);
     ctx.restore();
     return counts;
   }
@@ -1625,6 +1660,7 @@
         headless: true, container: null, el: null, canvas: null,
         handle: null, state: st, mounted: true,
         draw: function () { return null; },
+        scheduleDraw: function () { return null; },
         dispose: function () { return null; }
       };
     }
@@ -1800,7 +1836,7 @@
     return {
       headless: false, container: container, el: el, canvas: cv,
       handle: grip, state: st, mounted: true, dpr: dpr,
-      draw: draw,
+      draw: draw, scheduleDraw: scheduleDraw,
       dispose: function () {
         cv.removeEventListener('pointerdown', onOrbitDown);
         cv.removeEventListener('pointermove', onOrbitMove);
@@ -2302,6 +2338,7 @@
     rotateDir: rotateDir, faceVisibility: faceVisibility,
     faceVisibilityFor: faceVisibilityFor,
     createSolidState: createSolidState,
+    setAppearance: setAppearance,
     createGeometry: createGeometry, defaultGeometry: defaultGeometry,
     normalizeGeometry: normalizeGeometry,
     setGeometry: setGeometry, setUnavailable: setUnavailable,

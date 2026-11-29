@@ -55,8 +55,9 @@
   };
 
   var INSPECTION_FIELDS = {
-    modelStyle: { label: '3D model style', default: 'shaded', options: ['shaded', 'wireframe'] },
-    modelColor: { label: 'Surface colour', default: 'theme', options: ['theme', 'teal', 'blue', 'amber'] },
+    modelStyle: { label: 'Rendering style', default: 'shaded', options: ['shaded', 'outlined', 'wireframe'] },
+    modelColor: { label: 'Model colour', default: 'theme', options: ['theme', 'teal', 'blue', 'amber', 'graphite', 'custom'] },
+    modelCustomColor: { label: 'Custom colour', default: '#7863b5' },
     overlay: { label: 'Measurements on model', default: 'selected', options: ['selected', 'pinned', 'all'] },
     coordinates: { label: 'Point coordinates', default: true },
     planeDistances: { label: 'Distances to HP / VP', default: true },
@@ -110,6 +111,7 @@
   }
   function validInspectionValue(key, value) {
     if (!Object.prototype.hasOwnProperty.call(INSPECTION_FIELDS, key)) return false;
+    if (key === 'modelCustomColor') return typeof value === 'string' && /^#[a-f0-9]{6}$/i.test(value);
     var field = INSPECTION_FIELDS[key];
     return !!field && (field.options ? field.options.indexOf(value) !== -1 : typeof value === 'boolean');
   }

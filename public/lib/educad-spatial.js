@@ -398,7 +398,7 @@
     options = options || {};
     var st = widget.state, enabled = false, geometry, refs = null, selection = null, pins = [];
     var prefs = Settings.normalizeInspection(options.preferences), search = '';
-    st.modelStyle = prefs.modelStyle; st.modelColor = prefs.modelColor;
+    solid.setAppearance(st, prefs);
     var sourceRevision, geometryKey = '';
     var savedView = null;
     var panel = document.createElement('aside');
@@ -439,7 +439,7 @@
     function setPreferences(value) {
       var previousScope = prefs.overlay;
       prefs = Settings.normalizeInspection(value);
-      st.modelStyle = prefs.modelStyle; st.modelColor = prefs.modelColor;
+      solid.setAppearance(st, prefs);
       syncControls();
       if (prefs.overlay === 'all' && previousScope !== 'all') detailsEl.open = true;
       populate(); selectionReadout(); pinReadout(); widget.scheduleDraw();

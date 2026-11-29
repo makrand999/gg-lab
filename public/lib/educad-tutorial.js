@@ -475,6 +475,321 @@
     return st;
   }
 
+  function createStage(host) {
+    var hasDom = (typeof document !== 'undefined') && !!document &&
+      (typeof document.createElement === 'function');
+    if (!hasDom) {
+      return {
+        show: function () {}, hide: function () {}, cancel: function () {},
+        pos: function () { return { x: 0, y: 0 }; },
+        setPos: function () {},
+        moveTo: function (getTarget, ms, onFrame, done) {
+          var t = typeof getTarget === 'function' ? getTarget() : getTarget;
+          if (t && onFrame) onFrame(t.x, t.y);
+          if (done) done(t || { x: 0, y: 0 });
+        },
+        pulseClick: function (kind, done) { if (done) done(); },
+        setKeys: function () {}, clearKeys: function () {}, destroy: function () {}
+      };
+    }
+
+    var parent = host || document.body;
+    var cursorEl = document.createElement('div');
+    cursorEl.id = 'tut-cursor';
+    cursorEl.hidden = true;
+    cursorEl.setAttribute('aria-hidden', 'true');
+    cursorEl.innerHTML =
+      '<div id="tut-cursor-ripple"></div>' +
+      '<svg class="tut-cursor-svg" width="24" height="24" viewBox="0 0 24 24" fill="none">' +
+      '<path d="M3.5 2.5L19.5 11.2L12.4 13.1L9.2 20.2L3.5 2.5Z" fill="#0284c7" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>' +
+      '</svg>' +
+      '<span id="tut-cursor-badge" hidden></span>';
+
+    var keysEl = document.createElement('div');
+    keysEl.id = 'tut-keys';
+    keysEl.hidden = true;
+    keysEl.setAttribute('role', 'status');
+    keysEl.setAttribute('aria-live', 'polite');
+
+    parent.appendChild(cursorEl);
+    parent.appendChild(keysEl);
+
+    var rippleEl = cursorEl.querySelector('#tut-cursor-ripple');
+    var badgeEl = cursorEl.querySelector('#tut-cursor-badge');
+
+    var curX = 120;
+    var curY = 120;
+    var rafId = null;
+    var timers = [];
+
+    function later(fn, ms) {
+      var id = setTimeout(function () {
+        timers = timers.filter(function (t) { return t !== id; });
+        fn();
+      }, ms);
+      timers.push(id);
+      return id;
+    }
+
+    function cancel() {
+      if (rafId !== null && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(rafId);
+      }
+      rafId = null;
+      for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
+      timers = [];
+      cursorEl.classList.remove('is-down');
+      if (rippleEl) rippleEl.classList.remove('is-burst');
+    }
+
+    function applyPos(x, y) {
+      curX = x;
+      curY = y;
+      cursorEl.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+    }
+
+    function setBadge(text) {
+      if (!badgeEl) return;
+      if (text) {
+        badgeEl.textContent = text;
+        badgeEl.hidden = false;
+      } else {
+        badgeEl.textContent = '';
+        badgeEl.hidden = true;
+      }
+    }
+
+    function mouseIconSvg(dbl) {
+      return '<svg class="tut-mouse-svg" width="14" height="18" viewBox="0 0 14 18" aria-hidden="true">' +
+        '<rect x="1" y="1" width="12" height="16" rx="6" fill="none" stroke="currentColor" stroke-width="1.4"/>' +
+        '<path d="M1 7V6A5 5 0 0 1 7 1V7H1Z" fill="currentColor"/>' +
+        '<line x1="7" y1="1" x2="7" y2="7.5" stroke="currentColor" stroke-width="1.2"/>' +
+        '<line x1="1" y1="7.5" x2="13" y2="7.5" stroke="currentColor" stroke-width="1.2"/>' +
+        (dbl ? '<circle cx="4.2" cy="4.2" r="1.2" fill="#ffffff"/>' : '') +
+        '</svg>';
+    }
+
+    function setKeys(spec) {
+      if (!spec) {
+        keysEl.hidden = true;
+        keysEl.replaceChildren();
+        return;
+      }
+      keysEl.replaceChildren();
+      var row = document.createElement('div');
+      row.className = 'tut-key-row';
+      var tokens = Array.isArray(spec.tokens) ? spec.tokens : [];
+      for (var i = 0; i < tokens.length; i++) {
+        var tk = tokens[i];
+        if (i > 0 && tk.sep !== false) {
+          var plus = document.createElement('span');
+          plus.className = 'tut-key-plus';
+          plus.textContent = tk.sep || '+';
+          row.appendChild(plus);
+        }
+        if (tk.kind === 'lmb' || tk.kind === 'dbl-lmb' || tk.kind === 'lmb-drag') {
+          var mc = document.createElement('span');
+          mc.className = 'tut-mouse-cap' + (tk.down ? ' is-down' : '');
+          var defLbl = tk.kind === 'dbl-lmb' ? 'Double Left Click' :
+            (tk.kind === 'lmb-drag' ? 'Left Drag' : 'Left Click');
+          mc.innerHTML = mouseIconSvg(tk.kind === 'dbl-lmb') +
+            '<span>' + (tk.label || defLbl) + '</span>';
+          row.appendChild(mc);
+        } else {
+          var kb = document.createElement('kbd');
+          kb.className = 'tut-key-cap' + (tk.down ? ' is-down' : '');
+          kb.textContent = tk.label || '';
+          row.appendChild(kb);
+        }
+      }
+      if (spec.typed !== undefined && spec.typed !== null && spec.typed !== '') {
+        var tp = document.createElement('span');
+        tp.className = 'tut-key-typed';
+        tp.textContent = spec.typed;
+        row.appendChild(tp);
+      }
+      if (spec.note) {
+        var nt = document.createElement('span');
+        nt.className = 'tut-key-note';
+        nt.textContent = spec.note;
+        row.appendChild(nt);
+      }
+      keysEl.appendChild(row);
+      keysEl.hidden = false;
+    }
+
+    function show() {
+      cursorEl.hidden = false;
+      applyPos(curX, curY);
+    }
+
+    function hide() {
+      cancel();
+      cursorEl.hidden = true;
+      setBadge('');
+      setKeys(null);
+    }
+
+    function moveTo(getTarget, durationMs, onFrame, done) {
+      cancel();
+      show();
+      var sx = curX;
+      var sy = curY;
+      var dur = Math.max(80, Number(durationMs) || 340);
+      var t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      function step(now) {
+        var curNow = typeof now === 'number' ? now :
+          ((typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now());
+        var target = typeof getTarget === 'function' ? getTarget() : getTarget;
+        if (!target || !isFinite(target.x) || !isFinite(target.y)) {
+          rafId = null;
+          if (done) done({ x: curX, y: curY });
+          return;
+        }
+        var u = Math.min(1, Math.max(0, (curNow - t0) / dur));
+        var e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+        var nx = sx + (target.x - sx) * e;
+        var ny = sy + (target.y - sy) * e;
+        applyPos(nx, ny);
+        if (onFrame) onFrame(nx, ny);
+        if (u < 1) {
+          rafId = requestAnimationFrame(step);
+        } else {
+          rafId = null;
+          applyPos(target.x, target.y);
+          if (onFrame) onFrame(target.x, target.y);
+          if (done) done({ x: target.x, y: target.y });
+        }
+      }
+      if (typeof requestAnimationFrame === 'function') {
+        rafId = requestAnimationFrame(step);
+      } else {
+        var endPt = typeof getTarget === 'function' ? getTarget() : getTarget;
+        if (endPt) { applyPos(endPt.x, endPt.y); if (onFrame) onFrame(endPt.x, endPt.y); }
+        if (done) done(endPt || { x: curX, y: curY });
+      }
+    }
+
+    function burstRipple() {
+      if (!rippleEl) return;
+      rippleEl.classList.remove('is-burst');
+      void rippleEl.offsetWidth;
+      rippleEl.classList.add('is-burst');
+    }
+
+    function pulseClick(kind, done) {
+      show();
+      setBadge(kind === 'ctrl-left' ? 'Ctrl' : (kind === 'dbl-left' ? '2×' : ''));
+      cursorEl.classList.add('is-down');
+      burstRipple();
+      if (kind === 'dbl-left') {
+        later(function () {
+          cursorEl.classList.remove('is-down');
+          later(function () {
+            cursorEl.classList.add('is-down');
+            burstRipple();
+            later(function () {
+              cursorEl.classList.remove('is-down');
+              setBadge('');
+              if (done) done();
+            }, 100);
+          }, 70);
+        }, 90);
+      } else {
+        later(function () {
+          cursorEl.classList.remove('is-down');
+          setBadge('');
+          if (done) done();
+        }, 140);
+      }
+    }
+
+    return {
+      show: show,
+      hide: hide,
+      cancel: cancel,
+      pos: function () { return { x: curX, y: curY }; },
+      setPos: function (x, y) { applyPos(x, y); },
+      moveTo: moveTo,
+      pulseClick: pulseClick,
+      setDown: function (down) { cursorEl.classList.toggle('is-down', !!down); },
+      setBadge: setBadge,
+      setKeys: setKeys,
+      clearKeys: function () { setKeys(null); },
+      destroy: function () {
+        cancel();
+        if (cursorEl.parentNode) cursorEl.parentNode.removeChild(cursorEl);
+        if (keysEl.parentNode) keysEl.parentNode.removeChild(keysEl);
+      }
+    };
+  }
+
+  function allLessons(extraPacks) {
+    var base = [];
+    var packs = Array.isArray(extraPacks) ? extraPacks : [];
+    var g = typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : null);
+    if (!packs.length && g) {
+      if (g.EduCADTutorialLessonsA && Array.isArray(g.EduCADTutorialLessonsA.LESSONS)) {
+        packs.push(g.EduCADTutorialLessonsA.LESSONS);
+      }
+      if (g.EduCADTutorialLessonsB && Array.isArray(g.EduCADTutorialLessonsB.LESSONS)) {
+        packs.push(g.EduCADTutorialLessonsB.LESSONS);
+      }
+    }
+    for (var p = 0; p < packs.length; p++) {
+      for (var i = 0; i < packs[p].length; i++) base.push(packs[p][i]);
+    }
+    base.push({
+      id: 'square',
+      category: 'Visibility & Overlap',
+      title: 'Profile Square (Graded)',
+      subtitle: 'Coincident stations, member claims, hidden verdicts & Check hidden',
+      badges: ['b\',(a\')', 'Type G', 'Check'],
+      script: SQUARE_SCRIPT
+    });
+    base.push({
+      id: 'prism',
+      category: 'Solid Topologies',
+      title: 'Hexagonal Prism (Full Build)',
+      subtitle: '14 stations, full projectors, all hidden verdicts & Check hidden',
+      badges: ['Prism', '14 pts', 'Check'],
+      script: PRISM_SCRIPT
+    });
+    return base;
+  }
+
+  function catalog(extraPacks) {
+    var list = allLessons(extraPacks);
+    var order = ['Foundations', 'Visibility & Overlap', 'Curves & Features', 'Solid Topologies'];
+    var byName = Object.create(null);
+    var out = [];
+    order.forEach(function (name) {
+      byName[name] = { name: name, items: [] };
+      out.push(byName[name]);
+    });
+    for (var i = 0; i < list.length; i++) {
+      var l = list[i];
+      var cat = l.category || 'Foundations';
+      if (!byName[cat]) {
+        byName[cat] = { name: cat, items: [] };
+        out.push(byName[cat]);
+      }
+      byName[cat].items.push(l);
+    }
+    return out.filter(function (gr) { return gr.items.length > 0; });
+  }
+
+  function lessonById(id, extraPacks) {
+    var list = allLessons(extraPacks);
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
+    }
+    if (THREE_VIEW_SCRIPTS[id]) {
+      return { id: id, category: 'Solid Topologies', title: id, subtitle: '', badges: [], script: THREE_VIEW_SCRIPTS[id] };
+    }
+    return null;
+  }
+
   return {
     WORLD_UNITS: WORLD_UNITS, VERSION: VERSION,
     STEP_OPS: STEP_OPS, STEP_BIS_CODES: STEP_BIS_CODES,
@@ -482,6 +797,8 @@
     THREE_VIEW_SCRIPTS: THREE_VIEW_SCRIPTS,
     validateScript: validateScript,
     createStepper: createStepper, total: total, done: done,
-    current: current, advance: advance, back: back, restart: restart
+    current: current, advance: advance, back: back, restart: restart,
+    createStage: createStage,
+    allLessons: allLessons, catalog: catalog, lessonById: lessonById
   };
 });

@@ -24,6 +24,15 @@
   --set-danger-border: rgba(185, 28, 28, 0.28);
   --set-kbd-bg: #f1f5f9;
   --set-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --set-vis-hp: #4b7467;
+  --set-vis-hp-soft: rgba(75, 116, 103, 0.09);
+  --set-vis-vp: #52657a;
+  --set-vis-vp-soft: rgba(82, 101, 122, 0.09);
+  --set-vis-warm: #a16e29;
+  --set-vis-link: #6d5d82;
+  --set-vis-accent: #334155;
+  --set-vis-accent-soft: rgba(15, 23, 42, 0.045);
+  --set-vis-accent-border: rgba(15, 23, 42, 0.16);
   position: fixed;
   inset: 0;
   z-index: 80;
@@ -80,12 +89,6 @@
   letter-spacing: -0.015em;
   color: var(--set-text);
   line-height: 1.25;
-}
-
-.settings-subtitle {
-  margin: 2px 0 0;
-  font-size: 12px;
-  color: var(--set-text-muted);
 }
 
 .settings-search-wrap {
@@ -175,11 +178,14 @@
 
 #settings-close:focus-visible,
 .settings-nav-item:focus-visible,
+.settings-result:focus-visible,
+.settings-card > summary:focus-visible,
 #settings-appearance button:focus-visible,
 #settings-reset:focus-visible,
 .settings-action-link:focus-visible,
 .settings-switch:focus-visible,
 .settings-select:focus-visible,
+#settings-model-fields input:focus-visible,
 #settings-drafting select:focus-visible,
 #settings-drafting button:focus-visible,
 #settings-sheet button:focus-visible,
@@ -277,7 +283,6 @@
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
   padding: 26px 28px calc(64px + env(safe-area-inset-bottom, 0px));
-  scroll-behavior: smooth;
 }
 
 .settings-content {
@@ -288,16 +293,77 @@
 }
 
 #settings-rows {
+  display: contents;
+}
+
+.settings-category-picker {
+  display: none;
+}
+
+.settings-card > summary {
+  cursor: pointer;
+  padding: 15px 18px;
+  color: var(--set-text-secondary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.settings-card > summary:focus-visible,
+.settings-result:focus-visible {
+  outline-offset: -3px;
+}
+
+.settings-card > summary::marker {
+  color: var(--set-text-muted);
+}
+
+.settings-card[open] > summary {
+  color: var(--set-text);
+  border-bottom: 1px solid var(--set-border);
+}
+
+.settings-card > summary:hover,
+.settings-result:hover {
+  background: var(--set-surface-alt);
+}
+
+#settings-results {
+  display: grid;
+  gap: 10px;
+}
+
+#settings-results .settings-card + h2 {
+  margin-top: 14px;
+}
+
+.settings-result {
   display: flex;
-  flex-direction: column;
-  gap: 34px;
+  gap: 4px 12px;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--set-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.settings-result + .settings-result {
+  border-top: 1px solid var(--set-border);
+}
+
+.settings-result small {
+  color: var(--set-text-muted);
 }
 
 .settings-section {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  scroll-margin-top: 20px;
 }
 
 .settings-section-head {
@@ -309,7 +375,7 @@
 
 .settings-section-title {
   margin: 0;
-  font-size: 15px;
+  font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--set-text);
@@ -327,26 +393,6 @@
   border-radius: 12px;
   box-shadow: var(--set-shadow);
   overflow: hidden;
-}
-
-.settings-card-pad {
-  padding: 16px;
-}
-
-.settings-subgroup-title {
-  margin: 0;
-  padding: 10px 16px 8px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.055em;
-  text-transform: uppercase;
-  color: var(--set-text-muted);
-  background: var(--set-surface-alt);
-  border-bottom: 1px solid var(--set-border);
-}
-
-.settings-card > .settings-subgroup-title:not(:first-child) {
-  border-top: 1px solid var(--set-border);
 }
 
 #settings-appearance.settings-theme-grid {
@@ -398,8 +444,8 @@
 }
 
 .settings-theme-preview.is-dark {
-  background: linear-gradient(180deg, #0b121a 0%, #02060a 100%);
-  border-color: #273747;
+  background: linear-gradient(180deg, #1b1b1f 0%, #111113 100%);
+  border-color: rgba(255, 255, 255, 0.1);
 }
 
 .settings-theme-preview::before {
@@ -414,7 +460,7 @@
 }
 
 .settings-theme-preview.is-dark::before {
-  background: #4f6b85;
+  background: rgba(255, 255, 255, 0.18);
 }
 
 .settings-theme-preview::after {
@@ -430,8 +476,8 @@
 }
 
 .settings-theme-preview.is-dark::after {
-  border-color: #74ccff;
-  box-shadow: 0 28px 0 -1px rgba(232, 240, 249, 0.52), 62px 4px 0 0 rgba(116, 204, 255, 0.28);
+  border-color: #d4d4d8;
+  box-shadow: 0 28px 0 -1px rgba(241, 241, 243, 0.32), 62px 4px 0 0 rgba(255, 255, 255, 0.09);
 }
 
 .settings-theme-meta {
@@ -479,14 +525,16 @@
 
 #settings-drafting .drafting-options {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  align-items: stretch;
   gap: 12px;
-  padding: 16px;
+  padding: 14px 16px 16px;
 }
 
 #settings-drafting .drafting-options > label {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 6px;
   padding: 11px 12px;
   border: 1px solid var(--set-border);
@@ -518,23 +566,15 @@
   background-size: 12px 12px;
 }
 
-#settings-drafting .drafting-options > select {
-  align-self: stretch;
-  height: auto;
-  min-height: 44px;
-  padding: 10px 30px 10px 12px;
-  border-radius: 9px;
-}
-
 #settings-drafting .drafting-options > button[data-action="layout"] {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  min-height: 44px;
-  padding: 10px 14px;
-  border: 1px solid var(--set-border-strong);
+  min-height: 62px;
+  padding: 11px 14px;
+  border: 1px solid var(--set-border);
   border-radius: 9px;
   background: var(--set-surface-alt);
   color: var(--set-text);
@@ -558,7 +598,7 @@
 }
 
 #settings-drafting .drafting-options > button[data-action="layout"][aria-pressed="true"] {
-  border-color: var(--set-accent);
+  border-color: var(--set-accent-border);
   background: var(--set-accent-soft);
   color: var(--set-accent-strong);
   text-decoration: none;
@@ -577,7 +617,7 @@
   cursor: default;
 }
 
-body.drafting-readonly #settings-drafting .drafting-options > label {
+body.drafting-readonly #settings-drafting .drafting-options > label[data-edit-only] {
   display: none;
 }
 
@@ -738,6 +778,45 @@ label.cmd-settings-row.settings-row:hover {
   min-width: 0;
 }
 
+#settings-panel label.settings-row:focus-within,
+#settings-panel label.settings-select-field:focus-within,
+#settings-panel .drafting-options > label:focus-within {
+  background: var(--set-surface-alt);
+}
+
+.settings-model {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  padding: 12px 16px;
+}
+
+#settings-model-sample {
+  width: 100px;
+  height: 100px;
+  background: var(--set-surface-alt);
+  border: 1px solid var(--set-border);
+  border-radius: 8px;
+}
+
+#settings-model-fields {
+  flex: 1 1 260px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr));
+  gap: 10px;
+}
+
+#settings-model-fields input[type="color"] {
+  width: 100%;
+  height: 34px;
+  padding: 3px 6px;
+  border: 1px solid var(--set-border-strong);
+  border-radius: 7px;
+  background: var(--set-surface);
+  cursor: pointer;
+}
+
 .settings-select-label {
   font-size: 12px;
   font-weight: 500;
@@ -762,6 +841,11 @@ label.cmd-settings-row.settings-row:hover {
 
 .settings-toggle-grid > label.cmd-settings-row.settings-row:nth-child(odd) {
   border-right: 1px solid var(--set-border);
+}
+
+.settings-toggle-grid > label.cmd-settings-row.settings-row:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  border-right: none;
 }
 
 .settings-toggle-grid > label.cmd-settings-row.settings-row:hover {
@@ -875,9 +959,6 @@ label.cmd-settings-row.settings-row:hover {
   .settings-title-block {
     order: 1;
   }
-  .settings-subtitle {
-    display: none;
-  }
   #settings-close {
     order: 2;
     min-height: 40px;
@@ -897,27 +978,25 @@ label.cmd-settings-row.settings-row:hover {
     flex-direction: column;
   }
   .settings-nav {
-    width: 100%;
-    flex-direction: row;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 10px 16px;
-    gap: 6px;
-    border-bottom: 1px solid var(--set-border);
-    background: var(--set-surface);
-    -webkit-overflow-scrolling: touch;
+    display: none;
   }
-  .settings-nav-item {
-    width: auto;
-    flex: none;
-    padding: 8px 12px;
-    min-height: 38px;
+  .settings-category-picker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    background: var(--set-surface);
+    border-bottom: 1px solid var(--set-border);
+    color: var(--set-text-secondary);
+  }
+  #settings-category {
+    min-width: 0;
+    height: 44px;
   }
   .settings-main {
     padding: 18px 16px calc(36px + env(safe-area-inset-bottom, 0px));
   }
-  .settings-content,
-  #settings-rows {
+  .settings-content {
     gap: 24px;
   }
   #settings-appearance.settings-theme-grid,
@@ -946,11 +1025,642 @@ body.mobile-layout #settings-panel label.cmd-settings-row.settings-row {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .settings-main {
-    scroll-behavior: auto;
-  }
   .settings-switch,
-  .settings-switch::before {
+  .settings-switch::before,
+  .settings-thumb-svg,
+  .settings-visual-svg [data-part] {
     transition: none;
+  }
+}
+
+.settings-visual-card {
+  padding: 12px 14px 10px;
+}
+
+#settings-drafting > .settings-visual-box {
+  padding: 14px 16px 4px;
+}
+
+#settings-sec-command .settings-card > .settings-visual-box {
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--set-border);
+}
+
+.settings-visual-box {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.settings-visual-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 210px;
+  user-select: none;
+}
+
+.settings-visual-box.is-drafting .settings-visual-svg {
+  max-height: 162px;
+}
+
+.settings-visual-box.is-command .settings-visual-svg {
+  max-height: 104px;
+}
+
+.settings-visual-caption {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--set-text-muted);
+  min-height: 1.4em;
+}
+
+.settings-visual-box[data-focus] .settings-visual-caption {
+  color: var(--set-text-secondary);
+}
+
+.settings-row-has-thumb {
+  gap: 14px;
+}
+
+.settings-row-has-thumb .settings-row-copy {
+  flex: 1 1 auto;
+}
+
+.settings-thumb-svg {
+  flex: none;
+  width: 72px;
+  height: 46px;
+  border-radius: 7px;
+  transition: opacity 0.15s ease;
+}
+
+.settings-row-has-thumb[data-enabled="false"] .settings-thumb-svg .sv-feature {
+  opacity: 0.25;
+}
+
+.settings-visual-svg .sv-bg,
+.settings-thumb-svg .sv-bg {
+  fill: var(--set-surface-alt);
+  stroke: var(--set-border);
+  stroke-width: 1;
+}
+
+.settings-visual-svg .sv-divider {
+  stroke: var(--set-border);
+  stroke-width: 1;
+}
+
+.settings-visual-svg .sv-axis,
+.settings-thumb-svg .sv-axis {
+  stroke: var(--set-border-strong);
+  stroke-width: 1;
+}
+
+.settings-visual-svg .sv-axis-strong {
+  stroke: var(--set-text-muted);
+  stroke-width: 1.3;
+}
+
+.settings-visual-svg .sv-fold {
+  stroke: var(--set-border-strong);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+}
+
+.settings-visual-svg .sv-fold-off {
+  stroke: var(--set-border);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.settings-visual-svg .sv-zone {
+  fill: var(--set-surface);
+  stroke: var(--set-border);
+  stroke-width: 1;
+}
+
+.settings-visual-svg .sv-zone-active {
+  fill: var(--set-vis-accent-soft);
+  stroke: var(--set-vis-accent-border);
+  stroke-width: 1;
+}
+
+.settings-visual-svg .sv-zone-off {
+  fill: transparent;
+  stroke: var(--set-border);
+  stroke-width: 1;
+  stroke-dasharray: 4 3;
+}
+
+.settings-visual-svg .sv-zone-title {
+  fill: var(--set-text-muted);
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.settings-visual-svg .sv-zone-title-active {
+  fill: var(--set-text);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.settings-visual-svg .sv-projector {
+  stroke: var(--set-border-strong);
+  stroke-width: 0.9;
+  stroke-dasharray: 2.5 2.5;
+}
+
+.settings-visual-svg .sv-part-outline {
+  fill: none;
+  stroke: var(--set-text-secondary);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.settings-visual-svg .sv-part-thin {
+  stroke: var(--set-text-muted);
+  stroke-width: 0.9;
+}
+
+.settings-visual-svg .sv-part-hidden {
+  stroke: var(--set-text-muted);
+  stroke-width: 1.1;
+  stroke-dasharray: 4 2.5;
+}
+
+.settings-visual-svg .sv-live-stroke {
+  stroke: var(--set-vis-accent);
+  stroke-linecap: round;
+}
+
+.settings-visual-svg .sv-kicker {
+  fill: var(--set-text-muted);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.settings-visual-svg .sv-pill-active {
+  fill: var(--set-vis-accent-soft);
+  stroke: var(--set-vis-accent-border);
+  stroke-width: 1;
+}
+
+.settings-visual-svg .sv-style-name {
+  fill: var(--set-text-muted);
+  font-size: 9.5px;
+  font-weight: 500;
+}
+
+.settings-visual-svg .sv-style-name-active {
+  fill: var(--set-text);
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+.settings-visual-svg .sv-style-line {
+  stroke: var(--set-text-muted);
+  stroke-linecap: round;
+}
+
+.settings-visual-svg .sv-style-line-active {
+  stroke: var(--set-vis-accent);
+  stroke-linecap: round;
+}
+
+.settings-thumb-svg .sv-shape-dim {
+  fill: var(--set-surface);
+  stroke: var(--set-border-strong);
+  stroke-width: 1;
+}
+
+.settings-thumb-svg .sv-cube-top {
+  fill: var(--set-vis-accent-soft);
+  stroke: var(--set-vis-accent);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.settings-thumb-svg .sv-cube-left {
+  fill: var(--set-surface);
+  stroke: var(--set-vis-accent);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.settings-thumb-svg .sv-cube-right {
+  fill: var(--set-vis-accent-border);
+  stroke: var(--set-vis-accent);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.settings-thumb-svg .sv-accent-fill {
+  fill: var(--set-vis-accent-soft);
+  stroke: var(--set-vis-accent-border);
+  stroke-width: 1;
+}
+
+.settings-thumb-svg .sv-accent-stroke {
+  stroke: var(--set-vis-accent);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+
+.settings-visual-svg .sv-accent-dot,
+.settings-thumb-svg .sv-accent-dot {
+  fill: var(--set-vis-accent);
+}
+
+.settings-thumb-svg .sv-guide-accent {
+  stroke: var(--set-vis-accent);
+  stroke-width: 1.2;
+  stroke-dasharray: 2.5 2;
+}
+
+.settings-thumb-svg .sv-tick {
+  fill: none;
+  stroke: var(--set-text-muted);
+  stroke-width: 1;
+}
+
+.settings-thumb-svg .sv-edge-strong {
+  stroke: var(--set-text);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.settings-thumb-svg .sv-dot {
+  fill: var(--set-text);
+}
+
+.settings-visual-svg .sv-dot-muted {
+  fill: var(--set-text-muted);
+}
+
+.settings-thumb-svg .sv-locus {
+  stroke: var(--set-vis-warm);
+  stroke-width: 1.4;
+  stroke-dasharray: 6 2.5 1.5 2.5;
+}
+
+.settings-visual-svg .sv-micro,
+.settings-thumb-svg .sv-micro {
+  fill: var(--set-text-muted);
+  font-size: 8px;
+  font-weight: 600;
+}
+
+.settings-visual-svg .sv-micro-accent,
+.settings-thumb-svg .sv-micro-accent {
+  fill: var(--set-text);
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.settings-visual-svg .sv-label-muted {
+  fill: var(--set-text-muted);
+  font-size: 8.5px;
+  font-weight: 600;
+}
+
+.settings-visual-svg .sv-point-name {
+  fill: var(--set-text);
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+.settings-visual-svg .sv-cmd-preview {
+  fill: var(--set-vis-accent-soft);
+  stroke: var(--set-border);
+  stroke-width: 1;
+}
+
+.settings-visual-svg .sv-cmd-suggest {
+  fill: var(--set-surface);
+  stroke: var(--set-border);
+  stroke-width: 1;
+}
+
+.settings-visual-svg .sv-cmd-input {
+  fill: var(--set-surface);
+  stroke: var(--set-border-strong);
+  stroke-width: 1;
+}
+
+.settings-visual-svg .sv-mono {
+  fill: var(--set-text);
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 9.5px;
+}
+
+.settings-visual-svg .sv-mono-muted {
+  fill: var(--set-text-secondary);
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 8.5px;
+}
+
+.settings-visual-svg .sv-mono-accent {
+  fill: var(--set-text);
+  font-family: "SF Mono", Menlo, Consolas, monospace;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.settings-visual-svg .sv-plane-vp {
+  fill: var(--set-vis-vp-soft);
+  stroke: var(--set-vis-vp);
+  stroke-opacity: 0.45;
+  stroke-width: 1;
+}
+
+.settings-visual-svg .sv-plane-hp {
+  fill: var(--set-vis-hp-soft);
+  stroke: var(--set-vis-hp);
+  stroke-opacity: 0.45;
+  stroke-width: 1;
+}
+
+.settings-visual-svg .sv-plane-tag-vp {
+  fill: var(--set-vis-vp);
+  font-size: 8.5px;
+  font-weight: 700;
+}
+
+.settings-visual-svg .sv-plane-tag-hp {
+  fill: var(--set-vis-hp);
+  font-size: 8.5px;
+  font-weight: 700;
+}
+
+.settings-visual-svg .sv-guide {
+  stroke: var(--set-text-muted);
+  stroke-width: 0.95;
+  stroke-dasharray: 3 2.5;
+  opacity: 0.8;
+}
+
+.settings-visual-svg .sv-proj-vp {
+  stroke: var(--set-vis-vp);
+  stroke-width: 1.3;
+  opacity: 0.7;
+}
+
+.settings-visual-svg .sv-proj-hp {
+  stroke: var(--set-vis-hp);
+  stroke-width: 1.3;
+  opacity: 0.7;
+}
+
+.settings-visual-svg .sv-edge-hero {
+  stroke: var(--set-text);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.settings-visual-svg .sv-edge-secondary {
+  stroke: var(--set-border-strong);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.settings-visual-svg .sv-edge-secondary-on {
+  stroke: var(--set-text-secondary);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.settings-visual-svg .sv-pin-ring {
+  fill: none;
+  stroke: var(--set-vis-warm);
+  stroke-width: 1.5;
+}
+
+.settings-visual-svg .sv-dist-hp {
+  stroke: var(--set-vis-hp);
+  stroke-width: 1.8;
+}
+
+.settings-visual-svg .sv-dist-vp {
+  stroke: var(--set-vis-vp);
+  stroke-width: 1.8;
+}
+
+.settings-visual-svg .sv-dim-line {
+  stroke: var(--set-vis-accent);
+  stroke-width: 1.25;
+}
+
+.settings-visual-svg .sv-dim-ext {
+  stroke: var(--set-text-muted);
+  stroke-width: 0.85;
+}
+
+.settings-visual-svg .sv-angle-ref {
+  stroke: var(--set-vis-warm);
+  stroke-width: 1;
+  stroke-dasharray: 3 2;
+}
+
+.settings-visual-svg .sv-angle-arc {
+  fill: none;
+  stroke: var(--set-vis-warm);
+  stroke-width: 1.6;
+}
+
+.settings-visual-svg .sv-callout-bg {
+  fill: var(--set-surface);
+  stroke: var(--set-border);
+  stroke-width: 1;
+}
+
+.settings-visual-svg .sv-tag {
+  fill: var(--set-text);
+  font-weight: 600;
+}
+
+.settings-visual-svg .sv-tag-hp {
+  fill: var(--set-vis-hp);
+  font-weight: 700;
+}
+
+.settings-visual-svg .sv-tag-vp {
+  fill: var(--set-vis-vp);
+  font-weight: 700;
+}
+
+.settings-visual-svg .sv-tag-accent {
+  fill: var(--set-vis-accent);
+  font-weight: 700;
+}
+
+.settings-visual-svg .sv-tag-warm {
+  fill: var(--set-vis-warm);
+  font-weight: 700;
+}
+
+.settings-visual-svg .sv-tag-muted {
+  fill: var(--set-text-muted);
+  font-weight: 600;
+}
+
+.settings-visual-svg .sv-circle {
+  fill: none;
+  stroke: var(--set-text-secondary);
+  stroke-width: 1.4;
+}
+
+.settings-visual-svg .sv-arc-accent {
+  fill: none;
+  stroke: var(--set-vis-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.settings-visual-svg .sv-construction {
+  stroke: var(--set-text-muted);
+  stroke-width: 0.9;
+  stroke-dasharray: 7 2.5 1.5 2.5;
+  opacity: 0.85;
+}
+
+.settings-visual-svg .sv-comp-line {
+  stroke: var(--set-vis-warm);
+  stroke-width: 1.4;
+  stroke-dasharray: 3.5 2.5;
+}
+
+.settings-visual-svg .sv-link-line {
+  stroke: var(--set-vis-link);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 2.5;
+}
+
+.settings-visual-svg .sv-link-halo {
+  fill: none;
+  stroke: var(--set-vis-link);
+  stroke-width: 1.5;
+  opacity: 0.85;
+}
+
+.settings-visual-svg [data-part] {
+  transition: opacity 0.16s ease;
+}
+
+.settings-visual-svg .sv-off {
+  opacity: 0.08;
+}
+
+.settings-visual-svg .sv-view-dim {
+  opacity: 0.24;
+}
+
+.settings-visual-box[data-focus] .settings-visual-svg [data-part] {
+  opacity: 0.22;
+}
+
+.settings-visual-box[data-focus] .settings-visual-svg [data-part].sv-off {
+  opacity: 0.05;
+}
+
+.settings-visual-box[data-focus="view"] .settings-visual-svg [data-part="view"],
+.settings-visual-box[data-focus="style"] .settings-visual-svg [data-part="style"],
+.settings-visual-box[data-focus="layout"] .settings-visual-svg [data-part="layout"],
+.settings-visual-box[data-focus="layout"] .settings-visual-svg [data-part="side"],
+.settings-visual-box[data-focus="side"] .settings-visual-svg [data-part="side"],
+.settings-visual-box[data-focus="commandPreview"] .settings-visual-svg [data-part="commandPreview"],
+.settings-visual-box[data-focus="commandSuggestions"] .settings-visual-svg [data-part="commandSuggestions"],
+.settings-visual-box[data-focus="commandHistory"] .settings-visual-svg [data-part="commandHistory"],
+.settings-visual-box[data-focus="planes"] .settings-visual-svg [data-part="planes"],
+.settings-visual-box[data-focus="guides"] .settings-visual-svg [data-part="guides"],
+.settings-visual-box[data-focus="coordinates"] .settings-visual-svg [data-part="coordinates"],
+.settings-visual-box[data-focus="planeDistances"] .settings-visual-svg [data-part="planeDistances"],
+.settings-visual-box[data-focus="lengths"] .settings-visual-svg [data-part="lengths"],
+.settings-visual-box[data-focus="inclinations"] .settings-visual-svg [data-part="inclinations"],
+.settings-visual-box[data-focus="labels"] .settings-visual-svg [data-part="labels"],
+.settings-visual-box[data-focus="overlay"] .settings-visual-svg [data-part="overlay"],
+.settings-visual-box[data-focus="points"] .settings-visual-svg [data-part="points"],
+.settings-visual-box[data-focus="lines"] .settings-visual-svg [data-part="lines"],
+.settings-visual-box[data-focus="curves"] .settings-visual-svg [data-part="curves"],
+.settings-visual-box[data-focus="construction"] .settings-visual-svg [data-part="construction"],
+.settings-visual-box[data-focus="offsets"] .settings-visual-svg [data-part="offsets"],
+.settings-visual-box[data-focus="angles"] .settings-visual-svg [data-part="angles"],
+.settings-visual-box[data-focus="radii"] .settings-visual-svg [data-part="radii"],
+.settings-visual-box[data-focus="curveProperties"] .settings-visual-svg [data-part="curveProperties"],
+.settings-visual-box[data-focus="comparisonDimensions"] .settings-visual-svg [data-part="comparisonDimensions"],
+.settings-visual-box[data-focus="components"] .settings-visual-svg [data-part="components"],
+.settings-visual-box[data-focus="dimensions"] .settings-visual-svg [data-part="dimensions"],
+.settings-visual-box[data-focus="links"] .settings-visual-svg [data-part="links"] {
+  opacity: 1;
+}
+
+.settings-visual-box[data-focus="labels"] .settings-visual-svg [data-part]:has([data-part="labels"]),
+.settings-visual-box[data-focus] .settings-visual-svg [data-part="view"]:has([data-part]) {
+  opacity: 1;
+}
+
+.settings-visual-box[data-focus] .settings-visual-svg [data-part="view"]:has([data-part]) > [data-part] {
+  opacity: 0.22;
+}
+
+.settings-visual-box[data-focus="points"] .settings-visual-svg [data-part="view"] > [data-part="points"],
+.settings-visual-box[data-focus="lines"] .settings-visual-svg [data-part="view"] > [data-part="lines"],
+.settings-visual-box[data-focus="curves"] .settings-visual-svg [data-part="view"] > [data-part="curves"],
+.settings-visual-box[data-focus="construction"] .settings-visual-svg [data-part="view"] > [data-part="construction"],
+.settings-visual-box[data-focus="coordinates"] .settings-visual-svg [data-part="view"] > [data-part="coordinates"],
+.settings-visual-box[data-focus="offsets"] .settings-visual-svg [data-part="view"] > [data-part="offsets"],
+.settings-visual-box[data-focus="lengths"] .settings-visual-svg [data-part="view"] > [data-part="lengths"],
+.settings-visual-box[data-focus="angles"] .settings-visual-svg [data-part="view"] > [data-part="angles"],
+.settings-visual-box[data-focus="radii"] .settings-visual-svg [data-part="view"] > [data-part="radii"],
+.settings-visual-box[data-focus="curveProperties"] .settings-visual-svg [data-part="view"] > [data-part="curveProperties"],
+.settings-visual-box[data-focus="comparisonDimensions"] .settings-visual-svg [data-part="view"] > [data-part="comparisonDimensions"],
+.settings-visual-box[data-focus="components"] .settings-visual-svg [data-part="view"] > [data-part="components"],
+.settings-visual-box[data-focus="dimensions"] .settings-visual-svg [data-part="view"] > [data-part="dimensions"],
+.settings-visual-box[data-focus="labels"] .settings-visual-svg [data-part="view"] > [data-part]:has([data-part="labels"]) {
+  opacity: 1;
+}
+
+.settings-visual-box[data-focus] .settings-visual-svg [data-part].sv-off[data-part] {
+  opacity: 0.08;
+}
+
+.settings-visual-box[data-focus="side"] .settings-visual-svg [data-part="side"].sv-off,
+.settings-visual-box[data-focus="layout"] .settings-visual-svg [data-part="side"].sv-off,
+.settings-visual-box[data-focus="commandPreview"] .settings-visual-svg [data-part="commandPreview"].sv-off,
+.settings-visual-box[data-focus="commandSuggestions"] .settings-visual-svg [data-part="commandSuggestions"].sv-off,
+.settings-visual-box[data-focus="commandHistory"] .settings-visual-svg [data-part="commandHistory"].sv-off,
+.settings-visual-box[data-focus="planes"] .settings-visual-svg [data-part="planes"].sv-off,
+.settings-visual-box[data-focus="guides"] .settings-visual-svg [data-part="guides"].sv-off,
+.settings-visual-box[data-focus="coordinates"] .settings-visual-svg [data-part="coordinates"].sv-off,
+.settings-visual-box[data-focus="planeDistances"] .settings-visual-svg [data-part="planeDistances"].sv-off,
+.settings-visual-box[data-focus="lengths"] .settings-visual-svg [data-part="lengths"].sv-off,
+.settings-visual-box[data-focus="inclinations"] .settings-visual-svg [data-part="inclinations"].sv-off,
+.settings-visual-box[data-focus="points"] .settings-visual-svg [data-part="points"].sv-off,
+.settings-visual-box[data-focus="lines"] .settings-visual-svg [data-part="lines"].sv-off,
+.settings-visual-box[data-focus="curves"] .settings-visual-svg [data-part="curves"].sv-off,
+.settings-visual-box[data-focus="construction"] .settings-visual-svg [data-part="construction"].sv-off,
+.settings-visual-box[data-focus="offsets"] .settings-visual-svg [data-part="offsets"].sv-off,
+.settings-visual-box[data-focus="angles"] .settings-visual-svg [data-part="angles"].sv-off,
+.settings-visual-box[data-focus="radii"] .settings-visual-svg [data-part="radii"].sv-off,
+.settings-visual-box[data-focus="curveProperties"] .settings-visual-svg [data-part="curveProperties"].sv-off,
+.settings-visual-box[data-focus="comparisonDimensions"] .settings-visual-svg [data-part="comparisonDimensions"].sv-off,
+.settings-visual-box[data-focus="components"] .settings-visual-svg [data-part="components"].sv-off,
+.settings-visual-box[data-focus="dimensions"] .settings-visual-svg [data-part="dimensions"].sv-off,
+.settings-visual-box[data-focus="links"] .settings-visual-svg [data-part="links"].sv-off,
+.settings-visual-box[data-focus="labels"] .settings-visual-svg [data-part="labels"].sv-off {
+  opacity: 0.62;
+}
+
+.settings-visual-box .settings-visual-svg [data-part="view"].sv-view-dim,
+.settings-visual-box[data-focus] .settings-visual-svg [data-part="view"].sv-view-dim {
+  opacity: 0.22;
+}
+
+@media (max-width: 520px) {
+  .settings-thumb-svg {
+    width: 60px;
+    height: 38px;
   }
 }

@@ -355,9 +355,9 @@
     #cmd-status.ok { color: #166534; border-color: #86efac; }
     #cmd-status.err { color: #b91c1c; border-color: #fca5a5; }
 </style>
-  <link rel="stylesheet" href="css/educad-drafting.css?v=shortcuts-only-20261125-1">
-  <link rel="stylesheet" href="css/educad-settings.css">
-  <link rel="stylesheet" href="css/educad-theme.css?v=bank-20261125-1">
+  <link rel="stylesheet" href="css/educad-drafting.css?v=learn-select-20261127-1">
+  <link rel="stylesheet" href="css/educad-settings.css?v=vis-20261127-4">
+  <link rel="stylesheet" href="css/educad-theme.css?v=vis-20261127-4">
 </head>
 <body>
   <script>
@@ -480,14 +480,13 @@
       <div class="settings-topbar-inner">
         <div class="settings-title-block">
           <h1 class="settings-title" id="settings-title">Settings</h1>
-          <p class="settings-subtitle">Appearance, drawing defaults, workspace preferences, and inspection readouts</p>
         </div>
         <div class="settings-search-wrap">
           <svg class="settings-search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <circle cx="9" cy="9" r="6"></circle>
             <path d="M13.5 13.5L17.5 17.5" stroke-linecap="round"></path>
           </svg>
-          <input id="settings-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search settings..." aria-label="Search settings">
+          <input id="settings-search" type="search" autocomplete="off" spellcheck="false" placeholder="Find a setting" aria-label="Search settings" aria-controls="settings-results">
           <button id="settings-search-clear" type="button" hidden aria-label="Clear settings search">×</button>
         </div>
         <button id="settings-close" type="button" aria-label="Close settings">
@@ -517,25 +516,34 @@
         </button>
         <button type="button" class="settings-nav-item" data-settings-nav="inspection-3d">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M10 2.8l6.2 3.6v7.2L10 17.2l-6.2-3.6V6.4L10 2.8z" stroke-linejoin="round"></path><path d="M10 10v7.2M10 10l6.2-3.6M10 10L3.8 6.4" stroke-linejoin="round"></path></svg>
-          <span>3D Inspection</span>
+          <span>3D measurements</span>
         </button>
         <button type="button" class="settings-nav-item" data-settings-nav="inspection-2d">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 10h14M10 3v14" stroke-linecap="round"></path><rect x="5" y="4.5" width="4" height="4" rx=".5"></rect><rect x="5" y="11.5" width="4" height="4" rx=".5"></rect></svg>
-          <span>2D Inspection</span>
+          <span>Sheet measurements</span>
         </button>
         <button type="button" class="settings-nav-item" data-settings-nav="reference">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><path d="M10 9.2v4.3M10 6.5h.01" stroke-linecap="round"></path></svg>
           <span>Reference &amp; Reset</span>
         </button>
       </nav>
+      <label class="settings-category-picker">Category<select id="settings-category" class="settings-select"><option value="" hidden disabled>Search results</option></select></label>
       <div class="settings-main" id="settings-main">
         <div class="settings-content">
           <section class="settings-section" id="settings-sec-appearance" data-settings-section="appearance">
             <div class="settings-section-head">
               <h2 class="settings-section-title">Appearance</h2>
-              <p class="settings-section-desc">Choose the sheet and workspace color theme</p>
+              <p class="settings-section-desc">Choose the workspace theme and how 3D models are drawn</p>
             </div>
-            <div class="settings-card">
+            <details class="settings-card" name="appearance" open>
+              <summary>3D model</summary>
+              <div class="settings-model">
+                <canvas id="settings-model-sample" width="120" height="120" role="img" aria-label="3D appearance preview"></canvas>
+                <div id="settings-model-fields"></div>
+              </div>
+            </details>
+            <details class="settings-card" name="appearance">
+              <summary>Workspace theme</summary>
               <div id="settings-appearance" class="settings-theme-grid" role="group" aria-label="Appearance">
                 <button type="button" data-appearance="light" aria-pressed="true" data-search-text="light theme appearance bright paper">
                   <span class="settings-theme-preview is-light" aria-hidden="true"></span>
@@ -558,7 +566,7 @@
                   </span>
                 </button>
               </div>
-            </div>
+            </details>
           </section>
 
           <section class="settings-section" id="settings-sec-drawing" data-settings-section="drawing">
@@ -566,12 +574,14 @@
               <h2 class="settings-section-title">Drawing &amp; Sheet</h2>
               <p class="settings-section-desc">Active drafting defaults, projection layout, and quick sheet actions</p>
             </div>
-            <div class="settings-card" data-settings-card>
-              <div class="settings-subgroup-title">Drafting defaults</div>
+            <details class="settings-card" name="drawing" open>
+              <summary>Drafting defaults</summary>
               <div id="settings-drafting"></div>
-              <div class="settings-subgroup-title">Sheet actions</div>
+            </details>
+            <details class="settings-card" name="drawing">
+              <summary>Sheet actions</summary>
               <div id="settings-sheet"></div>
-            </div>
+            </details>
           </section>
 
           <div id="settings-rows"></div>
@@ -601,6 +611,7 @@
             </div>
           </section>
 
+          <div id="settings-results" hidden></div>
           <div id="settings-empty" class="settings-empty" hidden>
             <p>No settings match your search.</p>
             <button type="button" id="settings-empty-clear">Clear search</button>
@@ -708,10 +719,10 @@
   <script src="lib/edugraphics-instruments.js"></script>
   <script src="lib/educad-curriculum.js?v=quiet-20261006-2"></script>
   <script src="lib/educad-labels.js"></script>
-  <script src="lib/educad-solid.js?v=zbuf-20261122-1"></script>
-  <script src="lib/educad-settings.js?v=shortcuts-only-20261124-1"></script>
+  <script src="lib/educad-solid.js?v=model-appearance-20261127"></script>
+  <script src="lib/educad-settings.js?v=model-appearance-20261127"></script>
   <script src="lib/educad-measure.js"></script>
-  <script src="lib/educad-spatial.js?v=inspect-20261007-1"></script>
+  <script src="lib/educad-spatial.js?v=model-appearance-20261127"></script>
   <script src="lib/educad-strict.js"></script>
   <script src="lib/educad-vec3.js"></script>
   <script src="lib/educad-planar.js"></script>
@@ -732,7 +743,11 @@
   <script src="lib/educad-verify.js"></script>
   <script src="lib/educad-ortho-match.js"></script>
   <script src="lib/educad-orthographic.js?v=ortho-20261007-1"></script>
-  <script src="lib/educad-tutorial.js"></script>
+  <script src="lib/educad-models.js?v=20261127-1"></script>
+  <script src="lib/educad-tutorial-keys.js?v=20261127-2"></script>
+  <script src="lib/educad-tutorial-lessons-a.js?v=20261127-1"></script>
+  <script src="lib/educad-tutorial-lessons-b.js?v=20261127-1"></script>
+  <script src="lib/educad-tutorial.js?v=tut-20261127-2"></script>
   <script src="lib/edugraphics-common.js"></script>
   <script src="lib/educad-boot.js"></script>
   <script src="lib/educad-saves.js"></script>
@@ -742,8 +757,9 @@
   <script src="lib/educad-pose.js"></script>
   <script src="lib/educad-pose-overlay.js"></script>
   <script src="lib/educad-project.js?v=quiet-20261006-2"></script>
-  <script src="lib/educad-drafting.js?v=shortcuts-only-20261124-1"></script>
-  <script src="lib/educad-mobile.js?v=mobile-20261125-1"></script>
+  <script src="lib/educad-drafting.js?v=settings-20261127-2"></script>
+  <script src="lib/educad-mobile.js?v=mobile-20261127-1"></script>
+  <script src="lib/educad-settings-visuals.js?v=vis-20261127-2"></script>
 
   <script>
     (function () {
@@ -954,6 +970,7 @@
           } catch (err) {                                                     }
         });
         m.addEventListener('click', function (e) {
+          if (tutorialActive() && !tutDispatching) return;
           var row = (e.target && typeof e.target.closest === 'function') ?
             e.target.closest('[data-bis]') : null;
           var code = row ? row.getAttribute('data-bis') : null;
@@ -964,6 +981,10 @@
         return m;
       }
       function showLineMenu(px) {
+        if (tutorialActive()) {
+          hideLineMenu();
+          return;
+        }
         if (mobileSplitActive()) {
           hideLineMenu();
           if (typeof syncMobileDrawUI === 'function') syncMobileDrawUI();
@@ -1036,6 +1057,7 @@
           m.appendChild(row);
         });
         m.addEventListener('click', function (e) {
+          if (tutorialActive() && !tutDispatching) return;
           var row = (e.target && typeof e.target.closest === 'function') ?
             e.target.closest('[data-dot]') : null;
           if (row === null || pendingMember === null) return;
@@ -1428,7 +1450,13 @@
         stopCaretTimer();
         if (w && handle.table.get(w.id)) {
           try {
-            EduCADDrafting.renamePoint(handle.table, w.id, w.name);
+            var rEnt = handle.table.get(w.id);
+            var parsedM = EduCADEntities.parseMembers(w.name);
+            if (rEnt && !(rEnt.meta && rEnt.meta.membersDeclared) && parsedM.length > 0) {
+              EduCADDrafting.assignMembers(handle.table, w.id, w.name, { labelOnly: true });
+            } else {
+              EduCADDrafting.renamePoint(handle.table, w.id, w.name);
+            }
           } catch (error) { drawingWarning(error.message); w = null; }
         }
         renderLayer1();
@@ -1865,11 +1893,12 @@
         return true;
       }
       function userSetupSquare() {
-
-
-        var keepTut = tutStepper;
-        loadDemo('clear');
-        tutStepper = keepTut;
+        tutInSetup = true;
+        try {
+          loadDemo('clear');
+        } finally {
+          tutInSetup = false;
+        }
         var datum = handle.table.create('DATUM_AXIS', {
           x: -30, y: 0, x2: 30, y2: 0, bisCode: 'G', viewRole: 'BOTH',
           caption: 'XY', showLabel: true, meta: { kind: 'XY' }
@@ -1879,11 +1908,12 @@
         return datum;
       }
       function userSetupPrism() {
-        var keepTut = tutStepper;
-        var keepLesson = tutLesson;
-        loadDemo('clear');
-        tutStepper = keepTut;
-        tutLesson = keepLesson;
+        tutInSetup = true;
+        try {
+          loadDemo('clear');
+        } finally {
+          tutInSetup = false;
+        }
         var datum = handle.table.create('DATUM_AXIS', {
           x: -35, y: 0, x2: 35, y2: 0, bisCode: 'G', viewRole: 'BOTH',
           caption: 'XY', showLabel: true, meta: { kind: 'XY' }
@@ -1894,11 +1924,12 @@
         return datum;
       }
       function userSetupThreeView(solid) {
-        var keepTut = tutStepper;
-        var keepLesson = tutLesson;
-        loadDemo('clear');
-        tutStepper = keepTut;
-        tutLesson = keepLesson;
+        tutInSetup = true;
+        try {
+          loadDemo('clear');
+        } finally {
+          tutInSetup = false;
+        }
         if (solid === 'STEPPED_NOTCH' || solid === 'INCLINED') {
           var blockSheet = EduCADCurriculum.machineBlockSheet({ block: solid });
           handle.table.importEntities(blockSheet.entities);
@@ -2757,6 +2788,7 @@
           else bp.classList.remove('active');
         }
         if (next === 'view' || next === 'pose') {
+          if (tutStepper !== null) stopTutorial();
           if (handle.sel.editing) EduCADCanvas.cancelEdit(handle.sel);
           EduCADCanvas.deselect(handle.sel);
           stopCaretTimer();
@@ -2767,7 +2799,7 @@
           EduCADCanvas.clearTypedDist(handle.typedDist);
           mount.menu.classList.remove('open');
         }
-        ['btn-clear', 'sel-demo', 'sel-tut'].forEach(function (id) {
+        ['btn-clear'].forEach(function (id) {
           var control = document.getElementById(id);
           if (!control) return;
           control.disabled = next !== 'edit';
@@ -2966,7 +2998,10 @@
           px.className = 'bank-bar-btn bank-bar-close';
           px.textContent = '×';
           px.setAttribute('aria-label', 'Cancel projection');
-          px.addEventListener('click', function () { projectTool = null; renderLayer2(null, null); syncBankUI(); });
+          px.addEventListener('click', function () {
+            if (tutorialActive() && !tutDispatching) return;
+            projectTool = null; renderLayer2(null, null); syncBankUI();
+          });
           bar.appendChild(px);
           bar.hidden = false;
         } else if (selEnt) {
@@ -2980,8 +3015,12 @@
             b.type = 'button';
             b.className = 'bank-bar-btn' + (selEnt.bisCode === code ? ' is-primary' : '');
             b.textContent = code;
+            b.setAttribute('data-entity-bis', code);
             b.title = 'Set BIS Type ' + code;
-            b.addEventListener('click', function () { restyleSelectedEntity(code); });
+            b.addEventListener('click', function () {
+              if (tutorialActive() && !tutDispatching) return;
+              restyleSelectedEntity(code);
+            });
             bar.appendChild(b);
           });
           if (!selEnt.locked) {
@@ -2989,7 +3028,10 @@
             db.type = 'button';
             db.className = 'bank-bar-btn';
             db.textContent = 'Del';
-            db.addEventListener('click', function () { deleteSelectedEntity(); });
+            db.addEventListener('click', function () {
+              if (tutorialActive() && !tutDispatching) return;
+              deleteSelectedEntity();
+            });
             bar.appendChild(db);
           }
           var ex = document.createElement('button');
@@ -2997,7 +3039,10 @@
           ex.className = 'bank-bar-btn bank-bar-close';
           ex.textContent = '×';
           ex.setAttribute('aria-label', 'Deselect');
-          ex.addEventListener('click', function () { selectedEntityId = null; renderLayer2(null, null); syncBankUI(); });
+          ex.addEventListener('click', function () {
+            if (tutorialActive() && !tutDispatching) return;
+            selectedEntityId = null; renderLayer2(null, null); syncBankUI();
+          });
           bar.appendChild(ex);
           bar.hidden = false;
         } else if (count >= 2) {
@@ -3011,7 +3056,11 @@
             b.type = 'button';
             b.className = 'bank-bar-btn' + (a.primary ? ' is-primary' : '');
             b.textContent = a.label;
-            b.addEventListener('click', function () { runBankAction(a.id, lastCursor); });
+            b.setAttribute('data-bank-action', a.id);
+            b.addEventListener('click', function () {
+              if (tutorialActive() && !tutDispatching) return;
+              runBankAction(a.id, lastCursor);
+            });
             bar.appendChild(b);
           });
           var x = document.createElement('button');
@@ -3019,7 +3068,10 @@
           x.className = 'bank-bar-btn bank-bar-close';
           x.textContent = '×';
           x.setAttribute('aria-label', 'Clear banked points');
-          x.addEventListener('click', function () { runBankAction('clear'); });
+          x.addEventListener('click', function () {
+            if (tutorialActive() && !tutDispatching) return;
+            runBankAction('clear');
+          });
           bar.appendChild(x);
           bar.hidden = false;
         } else {
@@ -3233,6 +3285,7 @@
 
       var mobileTouchDraw = {
         down: function () {
+          if (tutorialActive()) return;
           if (touchDraft.uiMode) {
             touchDraft.uiMode = null;
             touchDraft.numpadCfg = null;
@@ -3240,6 +3293,7 @@
           }
         },
         longPress: function (g) {
+          if (tutorialActive()) return;
           try { if (navigator.vibrate) navigator.vibrate(12); } catch (err) {}
           touchDraft.lastPlace = null;
           touchDraft.movePointId = null;
@@ -3261,6 +3315,7 @@
           syncMobileDrawUI();
         },
         dragStart: function (g) {
+          if (tutorialActive()) return;
           if (handle.line.phase === 'animating') return;
           hideDotMenu();
           pendingMember = null;
@@ -3327,12 +3382,17 @@
           syncMobileDrawUI();
         },
         drag: function (g) {
+          if (tutorialActive()) {
+            mobilePanSheet(g.dx, g.dy);
+            return;
+          }
           if (!touchDraft.active) return;
           touchDraft.fingerPx = { x: g.x, y: g.y };
           touchDraft.aimPx = computeAimPx(touchDraft.startPx, touchDraft.fingerPx);
           updateTouchDragPreview();
         },
         dragEnd: function (g) {
+          if (tutorialActive()) return;
           if (!touchDraft.active) return;
           var kind = touchDraft.kind;
           var aim = touchDraft.aimPx;
@@ -3487,6 +3547,7 @@
           syncMobileDrawUI();
         },
         tap: function (g) {
+          if (tutorialActive()) return;
           if (touchDraft.uiMode) {
             touchDraft.uiMode = null;
             touchDraft.numpadCfg = null;
@@ -3513,6 +3574,7 @@
           syncMobileDrawUI();
         },
         doubleTap: function (g) {
+          if (tutorialActive()) return;
           var pt = { x: g.x, y: g.y };
           var id = EduCADCanvas.hitTestPoint(handle.table.list(), pt,
             handle.view, mobileTouchTol());
@@ -3528,6 +3590,7 @@
           mobileTouchDraw.tap(g);
         },
         twoFingerTap: function () {
+          if (tutorialActive()) return;
           if (userUndo()) {
             if (mobileShell) mobileShell.flash('Undone');
           } else if (mobileShell) {
@@ -3537,6 +3600,7 @@
       };
 
       function mobileDrawAction(action, payload) {
+        if (tutorialActive() && !tutDispatching) return;
         if (action === 'bis') {
           startLineStroke(payload);
           syncMobileDrawUI();
@@ -4208,6 +4272,15 @@
       }
       function commitPlotAt(cursorPx) {
         var wpt = EduCADViewport.inverse(handle.view, cursorPx);
+        var isHorizPlot = handle.plot.ground ||
+          (handle.plot.aMm && handle.plot.bMm && Math.abs(handle.plot.aMm.y - handle.plot.bMm.y) < 1e-9);
+        if (isHorizPlot) {
+          var pSnap = EduCADSnapping.snapAt(cursorPx, handle.view,
+            snapOptions(cursorPx), handle.snapCurrent).snap;
+          if (pSnap !== null && EduCADSnapping.snapTierAxes(pSnap.tier).x) {
+            wpt = { x: pSnap.xMm, y: wpt.y };
+          }
+        }
         var spec = EduCADCanvas.commitPlotPoint(handle.plot, wpt);
         EduCADCanvas.clearTypedDist(handle.typedDist);
         var placed = null;
@@ -5115,7 +5188,8 @@
           return;
         }
         if (e.button === 0 && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey &&
-            e.target === c2 && EduCADMeasure.isEdit(handle.measure) && !sheetToolActive()) {
+            e.target === c2 && EduCADMeasure.isEdit(handle.measure) &&
+            !sheetToolActive() && !tutorialActive()) {
           var dragCur = sheetCursorFromClient(e.clientX, e.clientY);
           var dragPid = EduCADCanvas.hitTestPoint(handle.table.list(), dragCur, handle.view);
           var dragEnt = dragPid !== null ? handle.table.get(dragPid) : null;
@@ -5125,14 +5199,9 @@
         }
       });
 
-      window.addEventListener('pointermove', function (e) {
-        if (mobileIgnore(e)) return;
-        var winCursor = { x: e.clientX, y: e.clientY };
-        var cursor = sheetCursorFromClient(e.clientX, e.clientY);
+      function applySheetHover(cursor) {
         lastCursor = cursor;
         var wPt = EduCADViewport.inverse(handle.view, cursor);
-
-
         coordsDisp.textContent = 'X: ' + wPt.x.toFixed(2) + ' mm • Y: ' + wPt.y.toFixed(2) + ' mm';
         if (wPt.y >= 0) {
           planeInd.textContent = 'V.P. (Elevation / Front)';
@@ -5141,6 +5210,16 @@
           planeInd.textContent = 'H.P. (Plan / Top)';
           planeInd.className = 'plane-tag plane-hp';
         }
+        var snapResult = EduCADSnapping.snapAt(cursor, handle.view, snapOptions(cursor), handle.snapCurrent);
+        handle.snapCurrent = snapResult.snap;
+        renderLayer2(cursor, snapResult);
+      }
+
+      window.addEventListener('pointermove', function (e) {
+        if (mobileIgnore(e)) return;
+        var winCursor = { x: e.clientX, y: e.clientY };
+        var cursor = sheetCursorFromClient(e.clientX, e.clientY);
+        var wPt = EduCADViewport.inverse(handle.view, cursor);
 
 
         if (poseState && poseState.gesture) {
@@ -5176,6 +5255,21 @@
           renderLayer1();
           renderLayer2(null, null);
           return;
+        }
+        if (tutorialActive()) {
+          c2.style.cursor = (!e.target.closest('.edugraphics-hud') &&
+            !e.target.closest('.demo-bar') && !e.target.closest('.edugraphics-menu') &&
+            solidAt(winCursor)) ? 'grab' : '';
+          return;
+        }
+        lastCursor = cursor;
+        coordsDisp.textContent = 'X: ' + wPt.x.toFixed(2) + ' mm • Y: ' + wPt.y.toFixed(2) + ' mm';
+        if (wPt.y >= 0) {
+          planeInd.textContent = 'V.P. (Elevation / Front)';
+          planeInd.className = 'plane-tag plane-vp';
+        } else {
+          planeInd.textContent = 'H.P. (Plan / Top)';
+          planeInd.className = 'plane-tag plane-hp';
         }
         if (pointDrag) {
           var pdDist = Math.hypot(cursor.x - pointDrag.startPx.x, cursor.y - pointDrag.startPx.y);
@@ -5353,6 +5447,10 @@
 
 
       window.addEventListener('contextmenu', function (e) {
+        if (tutorialActive()) {
+          e.preventDefault();
+          return;
+        }
         if (poseState && poseState.gesture) { e.preventDefault(); e.stopPropagation(); cancelPoseGesture(); return; }
         if (EduCADMeasure.isView(handle.measure)) {
           e.preventDefault();
@@ -5393,6 +5491,7 @@
 
       c2.addEventListener('contextmenu', function (e) {
         e.preventDefault();
+        if (tutorialActive()) return;
         if (EduCADMeasure.isView(handle.measure)) {
           EduCADMeasure.clearInspect(handle.measure);
           renderLayer2(null, null);
@@ -5458,6 +5557,7 @@
       c2.addEventListener('click', function (e) {
 
 
+        if (tutorialActive()) return;
         if (pointDragSuppressClick) { pointDragSuppressClick = false; return; }
         if (solidSuppressClick) { solidSuppressClick = false; return; }
 
@@ -5753,6 +5853,21 @@
 
 
 
+      function handleSheetDblClick(cursor, e) {
+        if (EduCADMeasure.isView(handle.measure)) return;
+        if (EduCADCanvas.isLineToolActive(handle.line) ||
+            EduCADCanvas.isPolarToolActive(handle.polar)) return;
+        var id = EduCADCanvas.hitTestPoint(handle.table.list(), cursor, handle.view);
+        if (id === null) return;
+        if (handle.sel.editing && handle.sel.editing.id === id) return;
+        if (handle.sel.editing) EduCADCanvas.cancelEdit(handle.sel);
+        var ent = handle.table.get(id);
+        EduCADCanvas.beginEdit(handle.sel, id, (ent.caption || ent.name || ''));
+        ensureCaretTimer();
+        renderLayer1();
+        renderLayer2(cursor, null);
+      }
+
       c2.addEventListener('dblclick', function (e) {
 
 
@@ -5768,27 +5883,16 @@
           e.preventDefault();
           return;
         }
-
-        if (EduCADMeasure.isView(handle.measure)) return;
-        if (EduCADCanvas.isLineToolActive(handle.line) ||
-            EduCADCanvas.isPolarToolActive(handle.polar)) return;
+        if (tutorialActive()) return;
         var cursor = sheetCursorFromClient(e.clientX, e.clientY);
-        var id = EduCADCanvas.hitTestPoint(handle.table.list(), cursor, handle.view);
-        if (id === null) return;
-        if (handle.sel.editing && handle.sel.editing.id === id) return;
-        if (handle.sel.editing) EduCADCanvas.cancelEdit(handle.sel);
-        var ent = handle.table.get(id);
-        EduCADCanvas.beginEdit(handle.sel, id, (ent.caption || ent.name || ''));
-        ensureCaretTimer();
-        renderLayer1();
-        renderLayer2(cursor, null);
+        handleSheetDblClick(cursor, e);
       });
 
 
 
 
 
-      window.addEventListener('keydown', function (e) {
+      function handleEditKeydown(e) {
         if (e.defaultPrevented) return;
         var openSettingsEl = document.getElementById('settings-panel');
         if (openSettingsEl && !openSettingsEl.hidden) return;
@@ -5892,19 +5996,6 @@
 
 
 
-        if ((e.key === 'l' || e.key === 'L') &&
-            !e.ctrlKey && !e.metaKey && !e.altKey) {
-          var lae = (typeof document !== 'undefined') ?
-            document.activeElement : null;
-          if (lae !== null && lae !== undefined &&
-              (lae.tagName === 'INPUT' || lae.tagName === 'TEXTAREA' ||
-               lae.tagName === 'SELECT' || lae.isContentEditable)) {
-            return;
-          }
-          if (handle.sel.editing !== null) return;
-          if (togglePinnedLocus()) e.preventDefault();
-          return;
-        }
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         if (handle.sel.editing) {
           var action = EduCADCanvas.handleRenameKey(handle.sel, e.key);
@@ -5915,6 +6006,40 @@
             e.preventDefault();
             renderLayer2(null, null);
           }
+          return;
+        }
+        var keyUpper = String(e.key || '').toUpperCase();
+        if (handle.line.phase === 'menu' && BANK_BIS_CYCLE.indexOf(keyUpper) !== -1) {
+          e.preventDefault();
+          startLineStroke(keyUpper);
+          return;
+        }
+        if (handle.circlePicks.picks.length >= 2) {
+          if (BANK_BIS_CYCLE.indexOf(keyUpper) !== -1) {
+            e.preventDefault();
+            bankBisStyle = keyUpper;
+            if (drafting && typeof drafting.setStyle === 'function') drafting.setStyle(keyUpper);
+            syncBankUI();
+            return;
+          }
+          var bkCount = handle.circlePicks.picks.length;
+          var bkMap = bkCount === 2 ? { L: 'line', C: 'circle2', D: 'dim' } :
+            (bkCount === 3 ? { C: 'circle3', R: 'arc3', S: 'curve', O: 'polygon', N: 'polyline' } :
+              { O: 'polygon', N: 'polyline', S: 'curve', U: 'curve-closed' });
+          if (bkMap[keyUpper]) {
+            e.preventDefault();
+            runBankAction(bkMap[keyUpper], lastCursor);
+            return;
+          }
+        }
+        if (keyUpper === 'L') {
+          var lae = (typeof document !== 'undefined') ? document.activeElement : null;
+          if (lae !== null && lae !== undefined &&
+              (lae.tagName === 'INPUT' || lae.tagName === 'TEXTAREA' ||
+               lae.tagName === 'SELECT' || lae.isContentEditable)) {
+            return;
+          }
+          if (togglePinnedLocus()) e.preventDefault();
           return;
         }
         if ((e.key === 'Delete' || e.key === 'Backspace') &&
@@ -5935,9 +6060,9 @@
             return;
           }
         }
-        if (selectedEntityId !== null && BANK_BIS_CYCLE.indexOf(e.key.toUpperCase()) !== -1) {
+        if (selectedEntityId !== null && BANK_BIS_CYCLE.indexOf(keyUpper) !== -1) {
           e.preventDefault();
-          restyleSelectedEntity(e.key.toUpperCase());
+          restyleSelectedEntity(keyUpper);
           return;
         }
         if ((e.key === 'p' || e.key === 'P') && handle.sel.selectedId !== null) {
@@ -6063,6 +6188,19 @@
           e.preventDefault();
           renderLayer2(lastCursor, { snap: handle.snapCurrent });
         }
+      }
+
+      window.addEventListener('keydown', function (e) {
+        if (tutorialActive()) {
+          var openSettingsEl = document.getElementById('settings-panel');
+          if (openSettingsEl && !openSettingsEl.hidden) return;
+          if (e.key === 'Escape' && tutPlaying) {
+            e.preventDefault();
+            tutSetPlaying(false);
+          }
+          return;
+        }
+        handleEditKeydown(e);
       });
 
 
@@ -6094,7 +6232,10 @@
         prism: 'Hex Prism', '3view': '3-View Prism', square: 'Profile Square',
         clear: 'Blank sheet' };
       function loadDemo(type) {
-        if (!EduCADMeasure.isEdit(handle.measure)) { drawingWarning('Switch to Edit to replace the drawing.'); return; }
+        var prevMode = handle.measure.mode;
+        if (!EduCADMeasure.isEdit(handle.measure)) {
+          setSheetMode('edit');
+        }
         if (drafting) drafting.cancel();
         handle.table.clear();
         EduCADCanvas.deselect(handle.sel);
@@ -6109,12 +6250,44 @@
         EduCADMeasure.clearInspect(handle.measure);
         syncBankUI();
         hideVerifyPanel();
-        hideTutorialPanel();
-        tutStepper = null;
+        if (!tutInSetup) stopTutorial();
         demoTruth = null;
         document.querySelectorAll('.demo-btn').forEach(function(b) { b.classList.remove('active'); });
 
-        if (type === 'line') {
+        var catalogModel = (type !== 'clear' && typeof EduCADModels !== 'undefined') ? EduCADModels.byId(type) : null;
+        if (catalogModel && catalogModel.script && typeof EduCADCommand !== 'undefined') {
+          var cBtn = document.getElementById('btn-demo-' + type);
+          if (cBtn) cBtn.classList.add('active');
+          var mEnv = {
+            table: handle.table,
+            Entities: EduCADEntities,
+            Geometry: EduCADGeometry,
+            Drafting: EduCADDrafting,
+            points: function () { return EduCADCommand.pointMap(handle.table.list()); },
+            entities: function () { return EduCADCommand.entityMap(handle.table.list()); }
+          };
+          history.begin();
+          try {
+            var mLines = String(catalogModel.script).split(/\r?\n/);
+            for (var mi = 0; mi < mLines.length; mi++) {
+              var mLine = mLines[mi].trim();
+              if (!mLine || mLine.charAt(0) === '#') continue;
+              EduCADCommand.execute(mLine, mEnv);
+            }
+          } catch (mErr) {
+            drawingWarning(mErr && mErr.message ? mErr.message : String(mErr));
+          } finally {
+            history.end();
+          }
+          if (type === '3view') {
+            demoTruth = EduCADCurriculum.threeViewSheet({ solid: 'PRISM', sizeMm: 35, heightMm: 70, xMm: 0 }).corners || null;
+          } else if (type === 'square') {
+            demoTruth = EduCADCurriculum.profileSquare({ sizeMm: 40, xMm: 0 }).corners || null;
+          }
+          if (handle.rebuildSolid) handle.rebuildSolid();
+          if (handle.solid && typeof handle.solid.resetView === 'function') handle.solid.resetView();
+          if (!mobileSplitActive() && drafting && typeof drafting.fit === 'function') drafting.fit();
+        } else if (type === 'line') {
           var btn = document.getElementById('btn-demo-line');
           if (btn) btn.classList.add('active');
           var prob = EduCADCurriculum.straightLine({
@@ -6158,13 +6331,19 @@
         renderLayer1();
         if (type === 'clear') onboardingDismissed = false;
         updateOnboarding();
-        lastDemoTitle = DEMO_TITLES[type] || lastDemoTitle;
+        var modelMeta = (typeof EduCADModels !== 'undefined') ? EduCADModels.byId(type) : null;
+        lastDemoTitle = (modelMeta && modelMeta.title) || DEMO_TITLES[type] || lastDemoTitle;
         if (mobileShell) {
           mobileShell.setTitle(lastDemoTitle);
           mobileShell.setInspect('', null);
         }
 
         if (mobileSplitActive()) fitSheetMobile();
+        if (type !== 'clear' && (prevMode === 'view' || prevMode === 'pose')) {
+          if (handle.rebuildSolid) handle.rebuildSolid();
+          setSheetMode(prevMode);
+          if (prevMode === 'view' && spatialView && typeof spatialView.fit === 'function') spatialView.fit();
+        }
       }
 
       document.getElementById('btn-demo-line').addEventListener('click', function () { loadDemo('line'); });
@@ -6336,8 +6515,57 @@
       var tutRefs = [];
       var tutBusy = false;
       var tutError = '';
+      var tutStage = null;
+      var tutPlaying = false;
+      var tutPlayTimer = null;
+      var tutRunGen = 0;
+      var tutDispatching = false;
+      var tutInSetup = false;
+
+      function tutorialActive() {
+        return !!(tutStepper !== null && typeof EduCADTutorial !== 'undefined' &&
+          !EduCADTutorial.done(tutStepper));
+      }
+      function ensureTutStage() {
+        if (!tutStage && typeof EduCADTutorial !== 'undefined' &&
+            typeof EduCADTutorial.createStage === 'function') {
+          tutStage = EduCADTutorial.createStage(document.body);
+        }
+        return tutStage;
+      }
+      function syncTutorialLock() {
+        var active = tutorialActive();
+        if (document.body) document.body.classList.toggle('tutorial-active', active);
+        if (!active && tutStage) tutStage.hide();
+        if (typeof syncBankUI === 'function') syncBankUI();
+      }
+      function tutClearPlayTimer() {
+        if (tutPlayTimer !== null) {
+          clearTimeout(tutPlayTimer);
+          tutPlayTimer = null;
+        }
+      }
+      function tutSetPlaying(on) {
+        tutPlaying = !!on;
+        tutClearPlayTimer();
+        if (tutStepper) renderTutorialPanel();
+        if (tutPlaying && !tutBusy && tutStepper && !EduCADTutorial.done(tutStepper)) {
+          runCurrentTutorialStep();
+        }
+      }
       function hideTutorialPanel() {
         if (tutPanel) tutPanel.style.display = 'none';
+      }
+      function stopTutorial() {
+        tutRunGen++;
+        tutPlaying = false;
+        tutClearPlayTimer();
+        tutBusy = false;
+        tutError = '';
+        if (tutStage) tutStage.hide();
+        hideTutorialPanel();
+        tutStepper = null;
+        syncTutorialLock();
       }
       function tutResolve(ref) {
         var k = parseInt(String(ref).slice(1), 10) - 1;
@@ -6353,6 +6581,47 @@
       function tutCursor(ent) {
         return EduCADViewport.forward(handle.view, { x: ent.x, y: ent.y });
       }
+      function tutSheetToClient(ptPx) {
+        var r = c2.getBoundingClientRect();
+        return { x: r.left + ptPx.x, y: r.top + ptPx.y };
+      }
+      function tutWorldToClient(wPt) {
+        return tutSheetToClient(EduCADViewport.forward(handle.view, wPt));
+      }
+      function tutElCenter(el) {
+        if (!el || typeof el.getBoundingClientRect !== 'function') return null;
+        var r = el.getBoundingClientRect();
+        if (!(r.width > 0) || !(r.height > 0)) return null;
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      }
+      function tutHoverClient(cx, cy) {
+        var cur = sheetCursorFromClient(cx, cy);
+        if (cur.x >= 0 && cur.x <= handle.view.w && cur.y >= 0 && cur.y <= handle.view.h) {
+          applySheetHover(cur);
+        }
+      }
+      function tutFrameLesson(bounds) {
+        if (!bounds || !(handle.view.w > 0) || !(handle.view.h > 0)) return;
+        var padX = Math.min(80, handle.view.w * 0.14);
+        var padTop = Math.min(72, handle.view.h * 0.14);
+        var padBot = Math.min(110, handle.view.h * 0.22);
+        var availW = Math.max(80, handle.view.w - padX * 2);
+        var availH = Math.max(80, handle.view.h - padTop - padBot);
+        var spanX = Math.max(40, bounds.x1 - bounds.x0);
+        var spanY = Math.max(40, bounds.y1 - bounds.y0);
+        var s = Math.min(availW / spanX, availH / spanY);
+        if (!mobileSplitActive()) s = Math.max(2.6, Math.min(5.5, s));
+        else s = Math.max(1.6, Math.min(4.5, s));
+        var cx = (bounds.x0 + bounds.x1) / 2;
+        var cy = (bounds.y0 + bounds.y1) / 2;
+        var midX = handle.view.w / 2;
+        var midY = padTop + availH / 2;
+        handle.view.s = s;
+        handle.view.tx = midX - cx * s;
+        handle.view.ty = midY + cy * s;
+        renderLayer1();
+        renderLayer2(null, null);
+      }
       function tutMemberKnown(ent, member) {
         if (member === null || member === undefined) return true;
         if (typeof EduCADLabels === 'undefined' || !EduCADLabels.splitCaption) return true;
@@ -6367,28 +6636,632 @@
         }
         return false;
       }
+      function tutNormMember(name) {
+        var s = String(name || '').replace(/['′’()]/g, '').trim();
+        if (typeof EduCADVerify !== 'undefined' && EduCADVerify.cornerOf) {
+          return String(EduCADVerify.cornerOf(s)).toLowerCase();
+        }
+        return s.toLowerCase();
+      }
+      function tutFindDotMenuButton(member) {
+        if (!dotMenu || !dotMenu.classList.contains('open')) return null;
+        var btns = dotMenu.querySelectorAll('[data-dot]');
+        if (!btns.length) return null;
+        var wanted = tutNormMember(member);
+        if (!wanted) return btns[0];
+        for (var i = 0; i < btns.length; i++) {
+          var lead = String(btns[i].textContent || '').split('—')[0];
+          if (tutNormMember(lead) === wanted) return btns[i];
+        }
+        return btns[0];
+      }
+      function tutFindBisButton(bis) {
+        if (!mobileSplitActive() && lineMenu && lineMenu.classList.contains('open')) {
+          return lineMenu.querySelector('[data-bis="' + bis + '"]');
+        }
+        var bar = document.getElementById('mobile-draw-bar');
+        if (bar && !bar.hidden) {
+          var mBtns = bar.querySelectorAll('.mobile-bis-btn');
+          for (var i = 0; i < mBtns.length; i++) {
+            var aria = mBtns[i].getAttribute('aria-label') || '';
+            if (aria.indexOf('Type ' + bis) !== -1) return mBtns[i];
+          }
+        }
+        return null;
+      }
+      function tutKeyEvent(key) {
+        return {
+          key: key, code: '', ctrlKey: false, metaKey: false, altKey: false, shiftKey: false,
+          defaultPrevented: false, target: c2,
+          preventDefault: function () { this.defaultPrevented = true; }
+        };
+      }
+      function tutPointIds() {
+        var ids = Object.create(null);
+        var list = handle.table.list();
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].type === 'POINT') ids[list[i].id] = true;
+        }
+        return ids;
+      }
+      function tutNewestPoint(beforeIds) {
+        var list = handle.table.list();
+        for (var i = list.length - 1; i >= 0; i--) {
+          if (list[i].type === 'POINT' && !beforeIds[list[i].id]) return list[i];
+        }
+        return null;
+      }
+      var tutSpeed = 1;
+      var TUT_SPEEDS = [0.7, 1, 1.5];
+      function tutMs(ms) {
+        return Math.max(40, Math.round(ms / (tutSpeed || 1)));
+      }
+      function tutDelay(gen, ms, fn) {
+        return setTimeout(function () {
+          if (gen !== tutRunGen) return;
+          fn();
+        }, tutMs(ms));
+      }
+      function tutGlideAndClickDom(stage, gen, el, idleSpec, downSpec, upSpec, onClicked) {
+        if (idleSpec) stage.setKeys(idleSpec);
+        stage.moveTo(function () { return tutElCenter(el); }, tutMs(540), null, function () {
+          if (gen !== tutRunGen) return;
+          tutDelay(gen, 200, function () {
+            if (downSpec) stage.setKeys(downSpec);
+            stage.pulseClick('left', function () {
+              if (gen !== tutRunGen) return;
+              tutDispatching = true;
+              try { el.click(); } finally { tutDispatching = false; }
+              if (upSpec) stage.setKeys(upSpec);
+              tutDelay(gen, 160, function () { if (onClicked) onClicked(); });
+            });
+          });
+        });
+      }
+      function tutPressKey(stage, gen, key, approachSpec, downSpec, upSpec, onDone) {
+        if (approachSpec) stage.setKeys(approachSpec);
+        tutDelay(gen, 240, function () {
+          if (downSpec) stage.setKeys(downSpec);
+          handleEditKeydown(tutKeyEvent(key));
+          tutDelay(gen, 260, function () {
+            if (upSpec) stage.setKeys(upSpec);
+            tutDelay(gen, 160, function () { if (onDone) onDone(); });
+          });
+        });
+      }
+      function tutPlayTyping(stage, gen, frames, onDone) {
+        function next(idx) {
+          if (gen !== tutRunGen) return;
+          if (idx >= frames.length) { onDone(); return; }
+          var f = frames[idx];
+          var pre = f.op === 'enter' ? 220 : 0;
+          tutDelay(gen, pre, function () {
+            stage.setKeys(f.down);
+            handleEditKeydown(tutKeyEvent(f.key));
+            var hold = f.op === 'backspace' ? 115 : (f.op === 'enter' ? 260 : 160);
+            tutDelay(gen, hold, function () {
+              stage.setKeys(f.idle);
+              tutDelay(gen, f.op === 'enter' ? 180 : 65, function () { next(idx + 1); });
+            });
+          });
+        }
+        next(0);
+      }
+      function tutFindBankButton(actionId) {
+        var sel = '[data-bank-action="' + actionId + '"]';
+        if (!mobileSplitActive() && desktopBankBar && !desktopBankBar.hidden) {
+          return desktopBankBar.querySelector(sel);
+        }
+        var bar = document.getElementById('mobile-draw-bar');
+        if (bar && !bar.hidden) return bar.querySelector(sel);
+        return null;
+      }
+      function tutEntitySamplePoint(e) {
+        if (!e) return null;
+        if (e.type === 'SEGMENT' || e.type === 'LINE' || e.type === 'RAY' || e.type === 'DIMENSION') {
+          return { x: (e.x + e.x2) / 2, y: (e.y + e.y2) / 2 };
+        }
+        if (e.type === 'CIRCLE') {
+          return { x: e.x + e.radius, y: e.y };
+        }
+        if (e.type === 'CIRCULAR_ARC') {
+          var a0 = isFinite(e.startAngle) ? e.startAngle : 0;
+          var a1 = isFinite(e.endAngle) ? e.endAngle : Math.PI;
+          var sweep = a1 - a0;
+          if (sweep <= 0) sweep += Math.PI * 2;
+          var mid = a0 + sweep / 2;
+          return { x: e.x + Math.cos(mid) * e.radius, y: e.y + Math.sin(mid) * e.radius };
+        }
+        if (e.type === 'CURVE' && typeof EduCADGeometry !== 'undefined' && typeof EduCADGeometry.curveSegments === 'function') {
+          var segs = EduCADGeometry.curveSegments(e);
+          if (segs.length) {
+            var s = segs[Math.floor(segs.length / 2)];
+            return { x: (s.a.x + s.b.x) / 2, y: (s.a.y + s.b.y) / 2 };
+          }
+        }
+        return null;
+      }
+      function tutFrames(step, ctx) {
+        if (typeof EduCADTutorialKeys !== 'undefined' && typeof EduCADTutorialKeys.framesForStep === 'function') {
+          return EduCADTutorialKeys.framesForStep(step, ctx || {});
+        }
+        return null;
+      }
       function execTutorialStep(step, done) {
         var a = step.do;
+        var gen = ++tutRunGen;
+        var stage = ensureTutStage();
         var ent;
+
         if (a.op === 'setup') {
-          if (a.sheet) userSetupThreeView(a.sheet);
-          else if (tutLesson === 'prism') userSetupPrism(); else userSetupSquare();
+          if (a.sheet) {
+            userSetupThreeView(a.sheet);
+          } else if (a.datum) {
+            tutInSetup = true;
+            try { loadDemo('clear'); } finally { tutInSetup = false; }
+            handle.table.create('DATUM_AXIS', {
+              x: Number(a.datum.x1), y: 0, x2: Number(a.datum.x2), y2: 0,
+              bisCode: 'G', viewRole: 'BOTH', caption: 'XY', showLabel: true, meta: { kind: 'XY' }
+            });
+            renderLayer1();
+          } else if (tutLesson === 'prism') {
+            userSetupPrism();
+          } else {
+            userSetupSquare();
+          }
           tutRefs = [];
+          bankBisStyle = 'A';
+          if (drafting && typeof drafting.setStyle === 'function') drafting.setStyle('A');
+          if (a.bounds) {
+            tutFrameLesson(a.bounds);
+          } else if (a.sheet) {
+            var ext = (typeof EduCADMobile !== 'undefined' && EduCADMobile.extentOf) ?
+              EduCADMobile.extentOf(liveEntities()) : null;
+            if (ext) tutFrameLesson(ext);
+          } else if (tutLesson === 'prism') {
+            tutFrameLesson({ x0: -38, x1: 38, y0: -46, y1: 76 });
+          } else {
+            tutFrameLesson({ x0: -34, x1: 34, y0: -52, y1: 46 });
+          }
+          if (stage) {
+            var startC = tutWorldToClient({ x: 0, y: 0 });
+            stage.setPos(startC.x, startC.y);
+            stage.show();
+            stage.clearKeys();
+          }
           done(true, '');
           return;
         }
-        if (a.op === 'note') { done(true, ''); return; }
+        if (a.op === 'note') {
+          if (stage) {
+            stage.show();
+            stage.clearKeys();
+          }
+          done(true, '');
+          return;
+        }
         if (a.op === 'place') {
-          var placed = userPlacePoint(a.x, a.y, null);
-          tutRefs.push(placed.id);
-          done(true, '');
+          var targetPt = { x: a.x, y: a.y };
+          var before = tutPointIds();
+          var pf = tutFrames(step);
+          stage.setKeys(pf ? pf.approach : { tokens: [{ kind: 'lmb', down: false }], note: 'Place point' });
+          stage.moveTo(function () { return tutWorldToClient(targetPt); }, tutMs(580), tutHoverClient, function () {
+            if (gen !== tutRunGen) return;
+            tutDelay(gen, 220, function () {
+              stage.setKeys(pf ? pf.down : { tokens: [{ kind: 'lmb', down: true }], note: 'Place point' });
+              stage.pulseClick('left', function () {
+                if (gen !== tutRunGen) return;
+                var curPx = EduCADViewport.forward(handle.view, targetPt);
+                applySheetHover(curPx);
+                handleSheetClick(curPx, { button: 0, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false });
+                var created = tutNewestPoint(before);
+                if (!created && handle.plot.phase === 'plotting') {
+                  stage.setKeys(pf ? pf.xyApproach : { tokens: [{ kind: 'lmb', down: false }], note: 'Place on XY' });
+                  tutDelay(gen, 460, function () {
+                    stage.setKeys(pf ? pf.xyDown : { tokens: [{ kind: 'lmb', down: true }], note: 'Place on XY' });
+                    stage.pulseClick('left', function () {
+                      if (gen !== tutRunGen) return;
+                      var curPx2 = EduCADViewport.forward(handle.view, targetPt);
+                      applySheetHover(curPx2);
+                      handleSheetClick(curPx2, { button: 0, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false });
+                      var created2 = tutNewestPoint(before);
+                      stage.setKeys(pf ? pf.xyUp : { tokens: [{ kind: 'lmb', down: false }], note: 'Place point' });
+                      if (!created2) { done(false, 'Could not place point on XY — press Restart.'); return; }
+                      tutRefs.push(created2.id);
+                      tutDelay(gen, 180, function () { done(true, ''); });
+                    });
+                  });
+                  return;
+                }
+                stage.setKeys(pf ? pf.up : { tokens: [{ kind: 'lmb', down: false }], note: 'Place point' });
+                if (!created) { done(false, 'Could not place point — press Restart.'); return; }
+                tutRefs.push(created.id);
+                tutDelay(gen, 180, function () { done(true, ''); });
+              });
+            });
+          });
           return;
         }
-        if (a.op === 'rename') {
+        if (a.op === 'select') {
+          ent = tutResolve(a.ref);
+          if (ent === null) { done(false, 'A tutorial dot is gone — press Restart.'); return; }
+          var selPt = { x: ent.x, y: ent.y };
+          var sf = tutFrames(step);
+          stage.setKeys(sf ? sf.approach : { tokens: [{ kind: 'lmb', down: false }], note: 'Select point' });
+          stage.moveTo(function () { return tutWorldToClient(selPt); }, tutMs(540), tutHoverClient, function () {
+            if (gen !== tutRunGen) return;
+            tutDelay(gen, 200, function () {
+              stage.setKeys(sf ? sf.down : { tokens: [{ kind: 'lmb', down: true }], note: 'Select point' });
+              stage.pulseClick('left', function () {
+                if (gen !== tutRunGen) return;
+                var curPx = EduCADViewport.forward(handle.view, selPt);
+                handleSheetClick(curPx, { button: 0, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false });
+                stage.setKeys(sf ? sf.up : { tokens: [{ kind: 'lmb', down: false }], note: 'Select point' });
+                tutDelay(gen, 160, function () { done(true, ''); });
+              });
+            });
+          });
+          return;
+        }
+        if (a.op === 'typed-offset') {
+          var refEnt = handle.sel.selectedId ? handle.table.get(handle.sel.selectedId) : null;
+          if (!refEnt || refEnt.type !== 'POINT') {
+            done(false, 'Select a reference point first — press Restart.');
+            return;
+          }
+          var beforeOff = tutPointIds();
+          var ddx = a.dir === 'right' ? 1 : (a.dir === 'left' ? -1 : 0);
+          var ddy = a.dir === 'up' ? 1 : (a.dir === 'down' ? -1 : 0);
+          var aimMm = { x: refEnt.x + ddx * Math.max(15, a.dist * 0.6), y: refEnt.y + ddy * Math.max(15, a.dist * 0.6) };
+          var of = tutFrames(step);
+          stage.setKeys(of.approach);
+          stage.moveTo(function () { return tutWorldToClient(aimMm); }, tutMs(560), tutHoverClient, function () {
+            if (gen !== tutRunGen) return;
+            var curPx = EduCADViewport.forward(handle.view, aimMm);
+            applySheetHover(curPx);
+            tutDelay(gen, 220, function () {
+              tutPlayTyping(stage, gen, of.typing, function () {
+                stage.setKeys(of.done);
+                var added = tutNewestPoint(beforeOff);
+                if (!added) { done(false, 'Typed offset did not place a point — press Restart.'); return; }
+                tutRefs.push(added.id);
+                done(true, '');
+              });
+            });
+          });
+          return;
+        }
+        if (a.op === 'project-start') {
+          var psf = tutFrames(step);
+          var beforePS = tutPointIds();
+          tutPressKey(stage, gen, 'p', psf.approach, psf.down, psf.up, function () {
+            var autoAdded = tutNewestPoint(beforePS);
+            if (autoAdded) tutRefs.push(autoAdded.id);
+            done(true, '');
+          });
+          return;
+        }
+        if (a.op === 'project-type') {
+          ent = tutResolve(a.ref);
+          if (ent === null || projectTool === null) { done(false, 'Projection not active — press Restart.'); return; }
+          var beforePT = tutPointIds();
+          var ptf = tutFrames(step);
+          var pvY = projectTool.targetRole === 'PLAN' ? -a.dist : a.dist;
+          stage.setKeys(ptf.approach);
+          stage.moveTo(function () { return tutWorldToClient({ x: ent.x, y: pvY }); }, tutMs(500), tutHoverClient, function () {
+            if (gen !== tutRunGen) return;
+            tutDelay(gen, 200, function () {
+              tutPlayTyping(stage, gen, ptf.typing, function () {
+                stage.setKeys(ptf.done);
+                var added = tutNewestPoint(beforePT);
+                if (!added) { done(false, 'Projection did not create a point — press Restart.'); return; }
+                tutRefs.push(added.id);
+                done(true, '');
+              });
+            });
+          });
+          return;
+        }
+        if (a.op === 'plot-start') {
+          var plsf = tutFrames(step);
+          var isXYs = a.lineRef === 'XY';
+          var basePts;
+          if (isXYs) {
+            basePts = { x: isFinite(a.x) ? a.x : 0, y: 0 };
+          } else {
+            var lp1s = tutResolve(a.lineRef.p1), lp2s = tutResolve(a.lineRef.p2);
+            if (!lp1s || !lp2s) { done(false, 'Baseline point missing — press Restart.'); return; }
+            basePts = { x: (lp1s.x + lp2s.x) / 2, y: (lp1s.y + lp2s.y) / 2 };
+          }
+          stage.setKeys(plsf.approach);
+          stage.moveTo(function () { return tutWorldToClient(basePts); }, tutMs(560), tutHoverClient, function () {
+            if (gen !== tutRunGen) return;
+            tutDelay(gen, 220, function () {
+              stage.setKeys(plsf.down);
+              stage.pulseClick('left', function () {
+                if (gen !== tutRunGen) return;
+                handleSheetClick(EduCADViewport.forward(handle.view, basePts),
+                  { button: 0, ctrlKey: false, metaKey: false, shiftKey: false, altKey: isXYs });
+                stage.setKeys(plsf.up);
+                if (handle.plot.phase !== 'plotting') {
+                  done(false, 'Could not start perpendicular plot — press Restart.');
+                  return;
+                }
+                tutDelay(gen, 180, function () { done(true, ''); });
+              });
+            });
+          });
+          return;
+        }
+        if (a.op === 'plot-type') {
+          if (handle.plot.phase !== 'plotting') { done(false, 'Plot not active — press Restart.'); return; }
+          var beforePlt = tutPointIds();
+          var pltf = tutFrames(step);
+          var bPt2 = (a.lineRef === 'XY') ? { x: isFinite(a.x) ? a.x : 0, y: 0 } :
+            (function () {
+              var p1 = tutResolve(a.lineRef.p1), p2 = tutResolve(a.lineRef.p2);
+              return p1 && p2 ? { x: (p1.x + p2.x) / 2, y: (p1.y + p2.y) / 2 } : { x: 0, y: 0 };
+            })();
+          var sdx2 = a.side === 'right' ? 1 : (a.side === 'left' ? -1 : 0);
+          var sdy2 = a.side === 'up' ? 1 : (a.side === 'down' ? -1 : 0);
+          var offPt2 = { x: bPt2.x + sdx2 * Math.max(18, a.dist * 0.7), y: bPt2.y + sdy2 * Math.max(18, a.dist * 0.7) };
+          stage.setKeys(pltf.approach);
+          stage.moveTo(function () { return tutWorldToClient(offPt2); }, tutMs(520), tutHoverClient, function () {
+            if (gen !== tutRunGen) return;
+            applySheetHover(EduCADViewport.forward(handle.view, offPt2));
+            tutDelay(gen, 220, function () {
+              tutPlayTyping(stage, gen, pltf.typing, function () {
+                stage.setKeys(pltf.done);
+                var added = tutNewestPoint(beforePlt);
+                if (!added) { done(false, 'Plot did not place a point — press Restart.'); return; }
+                tutRefs.push(added.id);
+                done(true, '');
+              });
+            });
+          });
+          return;
+        }
+        if (a.op === 'polar-bank') {
+          ent = tutResolve(a.ref);
+          if (ent === null) { done(false, 'Polar origin missing — press Restart.'); return; }
+          var pbf = tutFrames(step);
+          var pbPt = { x: ent.x, y: ent.y };
+          stage.setKeys(pbf.approach);
+          stage.moveTo(function () { return tutWorldToClient(pbPt); }, tutMs(560), tutHoverClient, function () {
+            if (gen !== tutRunGen) return;
+            tutDelay(gen, 220, function () {
+              stage.setKeys(pbf.down);
+              stage.pulseClick('ctrl-left', function () {
+                if (gen !== tutRunGen) return;
+                handleSheetClick(EduCADViewport.forward(handle.view, pbPt),
+                  { button: 0, ctrlKey: true, metaKey: false, shiftKey: false, altKey: false });
+                stage.setKeys(pbf.up);
+                tutDelay(gen, 180, function () { done(true, ''); });
+              });
+            });
+          });
+          return;
+        }
+        if (a.op === 'polar-base') {
+          var pbp1 = tutResolve(a.lineRef.p1), pbp2 = tutResolve(a.lineRef.p2);
+          if (!pbp1 || !pbp2) { done(false, 'Polar baseline missing — press Restart.'); return; }
+          var pbsMid = { x: (pbp1.x + pbp2.x) / 2, y: (pbp1.y + pbp2.y) / 2 };
+          var pbsf = tutFrames(step);
+          stage.setKeys(pbsf.approach);
+          stage.moveTo(function () { return tutWorldToClient(pbsMid); }, tutMs(540), tutHoverClient, function () {
+            if (gen !== tutRunGen) return;
+            tutDelay(gen, 220, function () {
+              stage.setKeys(pbsf.down);
+              stage.pulseClick('left', function () {
+                if (gen !== tutRunGen) return;
+                handleSheetClick(EduCADViewport.forward(handle.view, pbsMid),
+                  { button: 0, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false });
+                stage.setKeys(pbsf.up);
+                if (handle.polar.phase !== 'angle' || !handle.polar.baseDir) {
+                  done(false, 'Could not start polar mode — press Restart.');
+                  return;
+                }
+                tutDelay(gen, 180, function () { done(true, ''); });
+              });
+            });
+          });
+          return;
+        }
+        if (a.op === 'polar-angle') {
+          if (handle.polar.phase !== 'angle' || !handle.polar.baseDir) {
+            done(false, 'Polar angle mode not active — press Restart.');
+            return;
+          }
+          var paf = tutFrames(step);
+          var p0 = handle.polar.p0Mm, bd = handle.polar.baseDir;
+          var sgn = a.side === 'cw' ? -1 : 1;
+          var rad = sgn * a.angle * Math.PI / 180;
+          var cs = Math.cos(rad), sn = Math.sin(rad);
+          var rDir = { x: bd.x * cs - bd.y * sn, y: bd.x * sn + bd.y * cs };
+          var aimA = { x: p0.x + rDir.x * 32, y: p0.y + rDir.y * 32 };
+          stage.setKeys(paf.approach);
+          stage.moveTo(function () { return tutWorldToClient(aimA); }, tutMs(520), tutHoverClient, function () {
+            if (gen !== tutRunGen) return;
+            applySheetHover(EduCADViewport.forward(handle.view, aimA));
+            tutDelay(gen, 220, function () {
+              tutPlayTyping(stage, gen, paf.typing, function () {
+                stage.setKeys(paf.done);
+                done(true, '');
+              });
+            });
+          });
+          return;
+        }
+        if (a.op === 'polar-dist') {
+          if (handle.polar.phase !== 'distance') { done(false, 'Polar distance mode not active — press Restart.'); return; }
+          var beforePD = tutPointIds();
+          var pdf = tutFrames(step);
+          tutDelay(gen, 180, function () {
+            tutPlayTyping(stage, gen, pdf.typing, function () {
+              stage.setKeys(pdf.done);
+              var added = tutNewestPoint(beforePD);
+              if (!added) { done(false, 'Polar did not place a point — press Restart.'); return; }
+              tutRefs.push(added.id);
+              done(true, '');
+            });
+          });
+          return;
+        }
+        if (a.op === 'bank-add') {
+          ent = tutResolve(a.ref);
+          if (ent === null) { done(false, 'Bank point missing — press Restart.'); return; }
+          var baf2 = tutFrames(step);
+          var baPt = { x: ent.x, y: ent.y };
+          stage.setKeys(baf2.approach);
+          stage.moveTo(function () { return tutWorldToClient(baPt); }, tutMs(500), tutHoverClient, function () {
+            if (gen !== tutRunGen) return;
+            tutDelay(gen, 200, function () {
+              stage.setKeys(baf2.down);
+              stage.pulseClick('ctrl-left', function () {
+                if (gen !== tutRunGen) return;
+                handleSheetClick(EduCADViewport.forward(handle.view, baPt),
+                  { button: 0, ctrlKey: true, metaKey: false, shiftKey: false, altKey: false });
+                stage.setKeys(baf2.up);
+                tutDelay(gen, 160, function () { done(true, ''); });
+              });
+            });
+          });
+          return;
+        }
+        if (a.op === 'bank-bis') {
+          var bbf = tutFrames(step);
+          tutPressKey(stage, gen, a.bis, bbf.approach, bbf.down, bbf.up, function () { done(true, ''); });
+          return;
+        }
+        if (a.op === 'bank-key') {
+          var bkf2 = tutFrames(step);
+          var bkKey = a.key || (typeof EduCADTutorialKeys !== 'undefined' && EduCADTutorialKeys.BANK_ACTION_KEYS[a.action]) || '';
+          tutPressKey(stage, gen, bkKey, bkf2.approach, bkf2.down, bkf2.up, function () { done(true, ''); });
+          return;
+        }
+        if (a.op === 'restyle-select') {
+          var rssf = tutFrames(step);
+          var hitPt = null;
+          if (a.target && a.target.p1 && a.target.p2) {
+            var rp1 = tutResolve(a.target.p1), rp2 = tutResolve(a.target.p2);
+            if (rp1 && rp2) hitPt = { x: (rp1.x + rp2.x) / 2, y: (rp1.y + rp2.y) / 2 };
+          } else {
+            var allE = liveEntities();
+            for (var ri = allE.length - 1; ri >= 0; ri--) {
+              var ce = allE[ri];
+              if (ce.type !== 'POINT' && ce.type !== 'DATUM_AXIS' && !(ce.meta && ce.meta.kind === 'axis')) {
+                hitPt = tutEntitySamplePoint(ce);
+                if (hitPt) break;
+              }
+            }
+          }
+          if (!hitPt) { done(false, 'Entity to restyle not found — press Restart.'); return; }
+          stage.setKeys(rssf.approach);
+          stage.moveTo(function () { return tutWorldToClient(hitPt); }, tutMs(560), tutHoverClient, function () {
+            if (gen !== tutRunGen) return;
+            tutDelay(gen, 220, function () {
+              stage.setKeys(rssf.down);
+              stage.pulseClick('left', function () {
+                if (gen !== tutRunGen) return;
+                handleSheetClick(EduCADViewport.forward(handle.view, hitPt),
+                  { button: 0, ctrlKey: false, metaKey: false, shiftKey: false, altKey: true });
+                stage.setKeys(rssf.up);
+                if (selectedEntityId === null) {
+                  done(false, 'Could not select entity for restyle — press Restart.');
+                  return;
+                }
+                tutDelay(gen, 180, function () { done(true, ''); });
+              });
+            });
+          });
+          return;
+        }
+        if (a.op === 'restyle-key') {
+          var rskf = tutFrames(step);
+          tutPressKey(stage, gen, a.bis, rskf.approach, rskf.down, rskf.up, function () { done(true, ''); });
+          return;
+        }
+        if (a.op === 'rename-open') {
           ent = a.target ? tutFindStation(a.target) : tutResolve(a.ref);
           if (ent === null) { done(false, 'A tutorial dot is gone — press Restart.'); return; }
-          try { userAssignMembers(ent.id, a.name, true); done(true, ''); }
-          catch (error) { done(false, error.message); }
+          var roPt = { x: ent.x, y: ent.y };
+          var rof = tutFrames(step);
+          stage.setKeys(rof.approach);
+          stage.moveTo(function () { return tutWorldToClient(roPt); }, tutMs(540), tutHoverClient, function () {
+            if (gen !== tutRunGen) return;
+            tutDelay(gen, 220, function () {
+              stage.setKeys(rof.down);
+              stage.pulseClick('dbl-left', function () {
+                if (gen !== tutRunGen) return;
+                handleSheetDblClick(EduCADViewport.forward(handle.view, roPt), { button: 0, altKey: false });
+                stage.setKeys(rof.up);
+                if (!handle.sel.editing || handle.sel.editing.id !== ent.id) {
+                  done(false, 'Could not open point editor — press Restart.');
+                  return;
+                }
+                tutDelay(gen, 160, function () { done(true, ''); });
+              });
+            });
+          });
+          return;
+        }
+        if (a.op === 'rename-type') {
+          if (!handle.sel.editing) {
+            ent = a.target ? tutFindStation(a.target) : tutResolve(a.ref);
+            if (ent) handleSheetDblClick(EduCADViewport.forward(handle.view, { x: ent.x, y: ent.y }), { button: 0, altKey: false });
+          }
+          if (!handle.sel.editing) { done(false, 'Label editor is not open — press Restart.'); return; }
+          var rtf = tutFrames(step, { currentLabel: handle.sel.editing.buffer || '' });
+          tutDelay(gen, 160, function () {
+            tutPlayTyping(stage, gen, rtf.typing, function () {
+              stage.setKeys(rtf.done);
+              done(true, '');
+            });
+          });
+          return;
+        }
+        if (a.op === 'move') {
+          ent = tutResolve(a.ref);
+          if (ent === null) { done(false, 'A tutorial dot is gone — press Restart.'); return; }
+          var mvf = tutFrames(step);
+          var mvFrom = { x: ent.x, y: ent.y };
+          var mvTo = { x: a.x, y: a.y };
+          var mvLay = drafting && typeof drafting.layout === 'function' ?
+            drafting.layout() : { three: false, s: 1, xRef: 80, dRef: 0 };
+          stage.setKeys(mvf.approach);
+          stage.moveTo(function () { return tutWorldToClient(mvFrom); }, tutMs(540), tutHoverClient, function () {
+            if (gen !== tutRunGen) return;
+            tutDelay(gen, 220, function () {
+              stage.setDown(true);
+              stage.setKeys(mvf.dragDown);
+              history.begin();
+              selectedEntityId = null;
+              EduCADCanvas.selectPoint(handle.sel, ent.id);
+              syncBankUI();
+              stage.moveTo(function () { return tutWorldToClient(mvTo); }, tutMs(860), function (cx, cy) {
+                if (gen !== tutRunGen) return;
+                var cur = sheetCursorFromClient(cx, cy);
+                var wCur = EduCADViewport.inverse(handle.view, cur);
+                stage.setKeys(mvf.dragging);
+                try {
+                  EduCADDrafting.movePoint(handle.table, EduCADEntities, ent.id, wCur, mvLay);
+                } catch (err) {}
+                renderLayer1();
+                renderLayer2(cur, null);
+              }, function () {
+                if (gen !== tutRunGen) { history.cancel(); stage.setDown(false); return; }
+                try {
+                  EduCADDrafting.movePoint(handle.table, EduCADEntities, ent.id, mvTo, mvLay);
+                } catch (err) {}
+                history.end();
+                stage.setDown(false);
+                stage.setKeys(mvf.dragUp);
+                renderLayer1();
+                renderLayer2(EduCADViewport.forward(handle.view, mvTo), null);
+                tutDelay(gen, 180, function () { done(true, ''); });
+              });
+            });
+          });
           return;
         }
         if (a.op === 'anchor') {
@@ -6398,37 +7271,148 @@
             done(false, 'That station was renamed — press Restart or fix the name.');
             return;
           }
-          bankFromPick({ cid: ent.id, cursor: tutCursor(ent) }, a.member || null);
-          done(true, '');
+          var ancPt = { x: ent.x, y: ent.y };
+          var anf = tutFrames(step);
+          stage.setKeys(anf.approach);
+          stage.moveTo(function () { return tutWorldToClient(ancPt); }, tutMs(540), tutHoverClient, function () {
+            if (gen !== tutRunGen) return;
+            tutDelay(gen, 220, function () {
+              stage.setKeys(anf.down);
+              stage.pulseClick('ctrl-left', function () {
+                if (gen !== tutRunGen) return;
+                var curPx = EduCADViewport.forward(handle.view, ancPt);
+                handleSheetClick(curPx, { button: 0, ctrlKey: true, metaKey: false, shiftKey: false, altKey: false });
+                if (pendingMember !== null && dotMenu && dotMenu.classList.contains('open')) {
+                  var mBtn = tutFindDotMenuButton(a.member);
+                  if (!mBtn) { done(false, 'Member choice not found — press Restart.'); return; }
+                  tutDelay(gen, 320, function () {
+                    tutGlideAndClickDom(stage, gen, mBtn, anf.menuApproach, anf.menuDown, anf.menuUp, function () {
+                      done(true, '');
+                    });
+                  });
+                  return;
+                }
+                stage.setKeys(anf.up);
+                tutDelay(gen, 160, function () { done(true, ''); });
+              });
+            });
+          });
           return;
         }
         if (a.op === 'lock') {
           ent = tutResolve(a.ref);
           if (ent === null) { done(false, 'A tutorial dot is gone — press Restart.'); return; }
-          if (!userLockTarget(ent.id, tutCursor(ent))) {
-            done(false, 'The line disarmed (a stray click?) — press Restart.');
-            return;
-          }
-          done(true, '');
+          var lockPt = { x: ent.x, y: ent.y };
+          var bankedMember = (handle.circlePicks.picks.length === 1) ? handle.circlePicks.picks[0].member : null;
+          var lkf = tutFrames(step);
+          stage.setKeys(lkf.approach);
+          stage.moveTo(function () { return tutWorldToClient(lockPt); }, tutMs(540), tutHoverClient, function () {
+            if (gen !== tutRunGen) return;
+            tutDelay(gen, 220, function () {
+              stage.setKeys(lkf.down);
+              stage.pulseClick('left', function () {
+                if (gen !== tutRunGen) return;
+                var curPx = EduCADViewport.forward(handle.view, lockPt);
+                handleSheetClick(curPx, { button: 0, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false });
+                if (pendingMember !== null && dotMenu && dotMenu.classList.contains('open')) {
+                  var dBtn = tutFindDotMenuButton(bankedMember);
+                  if (!dBtn) { done(false, 'Destination member not found — press Restart.'); return; }
+                  tutDelay(gen, 320, function () {
+                    tutGlideAndClickDom(stage, gen, dBtn, lkf.menuApproach, lkf.menuDown, lkf.menuUp, function () {
+                      if (handle.line.phase !== 'menu') {
+                        done(false, 'The line disarmed — press Restart.');
+                        return;
+                      }
+                      done(true, '');
+                    });
+                  });
+                  return;
+                }
+                stage.setKeys(lkf.up);
+                if (handle.line.phase !== 'menu') {
+                  done(false, 'The line disarmed — press Restart.');
+                  return;
+                }
+                tutDelay(gen, 160, function () { done(true, ''); });
+              });
+            });
+          });
           return;
         }
         if (a.op === 'type') {
-
-
-          startLineStroke(a.bis);
-          if (handle.line.phase !== 'animating') {
-            done(false, 'The line disarmed (a stray click?) — press Restart.');
+          if (handle.line.phase !== 'menu') {
+            done(false, 'Line endpoints are not locked — press Restart.');
             return;
           }
-          waitTableRevision(function () { done(true, ''); });
+          var tyf = tutFrames(step);
+          stage.setKeys(tyf.approach);
+          tutDelay(gen, 240, function () {
+            stage.setKeys(tyf.down);
+            handleEditKeydown(tutKeyEvent(a.bis));
+            if (handle.line.phase !== 'animating') {
+              done(false, 'The line disarmed — press Restart.');
+              return;
+            }
+            waitTableRevision(function () {
+              if (gen !== tutRunGen) return;
+              stage.setKeys(tyf.up);
+              tutDelay(gen, 160, function () { done(true, ''); });
+            });
+          });
           return;
         }
         if (a.op === 'check') {
-          runVerify();
-          done(true, '');
+          var chkBtn = document.getElementById('btn-check');
+          var chkPos = tutElCenter(chkBtn);
+          var ckf = tutFrames(step);
+          if (chkBtn && chkPos) {
+            tutGlideAndClickDom(stage, gen, chkBtn, ckf.approach, ckf.down, ckf.up, function () {
+              done(true, '');
+            });
+          } else {
+            stage.setKeys(ckf.down);
+            runVerify();
+            tutDelay(gen, 220, function () { stage.setKeys(ckf.up); done(true, ''); });
+          }
           return;
         }
         done(false, 'Unknown step — press Exit.');
+      }
+      function runCurrentTutorialStep() {
+        if (!tutStepper || tutBusy || EduCADTutorial.done(tutStepper)) return;
+        tutBusy = true;
+        renderTutorialPanel();
+        var st = EduCADTutorial.current(tutStepper);
+        var stepGen = tutRunGen + 1;
+        execTutorialStep(st, function (ok, err) {
+          if (stepGen !== tutRunGen) return;
+          tutBusy = false;
+          tutError = ok ? '' : err;
+          if (!ok) tutPlaying = false;
+          if (ok) EduCADTutorial.advance(tutStepper);
+          if (ok && window.educadClassroom && window.EduCADSaves &&
+              EduCADTutorial.done(tutStepper)) {
+            window.EduCADSaves.recordProgress(tutLesson, {
+              done: true, at: Date.now()
+            }).catch(function () {});
+          }
+          if (EduCADTutorial.done(tutStepper)) {
+            tutPlaying = false;
+            tutClearPlayTimer();
+            syncTutorialLock();
+          }
+          renderTutorialPanel();
+          if (ok && tutPlaying && tutStepper && !EduCADTutorial.done(tutStepper)) {
+            var pauseMs = tutMs((st.do.op === 'note' || st.do.op === 'setup') ? 1800 : 1050);
+            tutClearPlayTimer();
+            tutPlayTimer = setTimeout(function () {
+              tutPlayTimer = null;
+              if (tutPlaying && tutStepper && !tutBusy && !EduCADTutorial.done(tutStepper)) {
+                runCurrentTutorialStep();
+              }
+            }, pauseMs);
+          }
+        });
       }
       function renderTutorialPanel() {
         if (!tutPanel) {
@@ -6438,11 +7422,15 @@
             'max-width:340px;background:#f8fafc;' +
             'border:1px solid #94a3b8;border-radius:8px;padding:10px 12px;' +
             'font:13px system-ui,sans-serif;color:#0f172a;box-shadow:0 4px 16px rgba(0,0,0,.15);';
+          ['pointerdown', 'pointerup', 'click', 'dblclick', 'wheel'].forEach(function (evName) {
+            tutPanel.addEventListener(evName, function (e) { e.stopPropagation(); });
+          });
           document.getElementById('app-container').appendChild(tutPanel);
         }
         var total = EduCADTutorial.total(tutStepper);
+        var isDone = EduCADTutorial.done(tutStepper);
         var html;
-        if (EduCADTutorial.done(tutStepper)) {
+        if (isDone) {
           html = '<div><strong>' + tutLessonTitle() + ' — done.</strong></div>' +
             '<div style="margin-top:6px;">The sheet is yours. Press Check hidden anytime.</div>';
         } else {
@@ -6455,12 +7443,17 @@
             html += '<div style="color:#b91c1c;margin-bottom:6px;">' + escHtml(tutError) + '</div>';
           }
         }
-        html += '<div style="display:flex;gap:6px;margin-top:6px;">' +
+        html += '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">' +
           '<button id="tut-back">Back</button>' +
           '<button id="tut-next">Next</button>' +
+          '<button id="tut-play"' + (tutPlaying ? ' class="tut-play-active"' : '') + '>' +
+            (tutPlaying ? 'Pause' : 'Play') + '</button>' +
+          '<button id="tut-speed" title="Playback speed">' + tutSpeed + '×</button>' +
           '<button id="tut-restart">Restart</button>' +
           '<button id="tut-exit">Exit</button></div>' +
-          '<div style="margin-top:6px;color:#475569;font-size:12px;">Back re-reads only — nothing undraws.</div>';
+          '<div style="margin-top:6px;color:#475569;font-size:12px;">' +
+            (isDone ? 'Editing unlocked.' : 'Shortcut-only playback · pan/zoom & 3D orbit stay active.') +
+          '</div>';
         tutPanel.innerHTML = html;
         tutPanel.style.display = 'block';
         function wire(id, fn) {
@@ -6469,66 +7462,74 @@
         }
         wire('tut-back', function () {
           if (tutBusy) return;
+          tutPlaying = false;
+          tutClearPlayTimer();
           tutError = '';
           EduCADTutorial.back(tutStepper);
+          syncTutorialLock();
           renderTutorialPanel();
         });
         wire('tut-next', function () {
           if (tutBusy || EduCADTutorial.done(tutStepper)) return;
-          tutBusy = true;
+          tutPlaying = false;
+          tutClearPlayTimer();
+          runCurrentTutorialStep();
+        });
+        wire('tut-play', function () {
+          if (EduCADTutorial.done(tutStepper)) return;
+          tutSetPlaying(!tutPlaying);
+        });
+        wire('tut-speed', function () {
+          var si = TUT_SPEEDS.indexOf(tutSpeed);
+          tutSpeed = TUT_SPEEDS[(si + 1) % TUT_SPEEDS.length];
           renderTutorialPanel();
-          var st = EduCADTutorial.current(tutStepper);
-          execTutorialStep(st, function (ok, err) {
-            tutBusy = false;
-            tutError = ok ? '' : err;
-            if (ok) EduCADTutorial.advance(tutStepper);
-            if (ok && window.educadClassroom && window.EduCADSaves &&
-                EduCADTutorial.done(tutStepper)) {
-
-              window.EduCADSaves.recordProgress(tutLesson, {
-                done: true, at: Date.now()
-              }).catch(function () {});
-            }
-            renderTutorialPanel();
-          });
         });
         wire('tut-restart', function () {
-          if (tutBusy) return;
+          tutRunGen++;
+          tutPlaying = false;
+          tutClearPlayTimer();
+          tutBusy = false;
+          if (tutStage) { tutStage.cancel(); tutStage.clearKeys(); }
+          cancelAuthoring();
           tutError = '';
           tutRefs = [];
+          bankBisStyle = 'A';
+          if (drafting && typeof drafting.setStyle === 'function') drafting.setStyle('A');
           EduCADTutorial.restart(tutStepper);
+          syncTutorialLock();
           renderTutorialPanel();
         });
         wire('tut-exit', function () {
-          if (tutBusy) return;
-          hideTutorialPanel();
-          tutStepper = null;
+          stopTutorial();
         });
         var nx = document.getElementById('tut-next');
-        if (nx && (tutBusy || EduCADTutorial.done(tutStepper))) nx.setAttribute('disabled', 'true');
+        if (nx && (tutBusy || isDone)) nx.setAttribute('disabled', 'true');
+        var pl = document.getElementById('tut-play');
+        if (pl && isDone) pl.setAttribute('disabled', 'true');
         var bk = document.getElementById('tut-back');
         if (bk && (tutBusy || tutStepper.i === 0)) bk.setAttribute('disabled', 'true');
       }
       function tutLessonTitle() {
-        if (tutLesson === 'prism') return 'Tutorial: Hex Prism';
-        if (tutLesson === 'three-view-prism') return 'Tutorial: 3-View Hex Prism';
-        if (tutLesson === 'three-view-pyramid') return 'Tutorial: 3-View Square Pyramid';
-        if (tutLesson === 'three-view-cylinder') return 'Tutorial: 3-View Cylinder';
-        if (tutLesson === 'three-view-cone') return 'Tutorial: 3-View Cone';
-        if (tutLesson === 'three-view-stepped-notch') return 'Tutorial: 3-View Stepped Notch';
-        if (tutLesson === 'three-view-inclined-block') return 'Tutorial: 3-View Inclined Block';
+        var meta = (typeof EduCADTutorial !== 'undefined' && typeof EduCADTutorial.lessonById === 'function') ?
+          EduCADTutorial.lessonById(tutLesson) : null;
+        if (meta && meta.title) return 'Tutorial: ' + meta.title;
         return 'Tutorial: Profile Square';
       }
       function startTutorial(which) {
         if (typeof EduCADTutorial === 'undefined') return;
-        if (!EduCADMeasure.isEdit(handle.measure)) { drawingWarning('Switch to Edit to start a drawing tutorial.'); return; }
-
+        stopTutorial();
         setSheetMode('edit');
         tutRefs = [];
         tutError = '';
         tutBusy = false;
+        tutPlaying = false;
+        var lesson = (typeof EduCADTutorial.lessonById === 'function') ?
+          EduCADTutorial.lessonById(which) : null;
         var script;
-        if (EduCADTutorial.THREE_VIEW_SCRIPTS && EduCADTutorial.THREE_VIEW_SCRIPTS[which]) {
+        if (lesson && Array.isArray(lesson.script)) {
+          tutLesson = lesson.id;
+          script = lesson.script;
+        } else if (EduCADTutorial.THREE_VIEW_SCRIPTS && EduCADTutorial.THREE_VIEW_SCRIPTS[which]) {
           tutLesson = which;
           script = EduCADTutorial.THREE_VIEW_SCRIPTS[which];
         } else {
@@ -6536,8 +7537,18 @@
           script = (tutLesson === 'prism') ?
             EduCADTutorial.PRISM_SCRIPT : EduCADTutorial.SQUARE_SCRIPT;
         }
-        tutStepper = EduCADTutorial.createStepper(script);
+        var expanded = (typeof EduCADTutorialKeys !== 'undefined' && typeof EduCADTutorialKeys.expandScript === 'function') ?
+          EduCADTutorialKeys.expandScript(script) : script;
+        tutStepper = EduCADTutorial.createStepper(expanded);
         hideVerifyPanel();
+        syncTutorialLock();
+        var stage = ensureTutStage();
+        if (stage) {
+          var initC = tutWorldToClient({ x: 0, y: 0 });
+          stage.setPos(initC.x, initC.y);
+          stage.show();
+          stage.clearKeys();
+        }
         renderTutorialPanel();
         onboardingDismissed = true;
         updateOnboarding();
@@ -6698,7 +7709,33 @@
           EduCADCanvas.isPolarToolActive(handle.polar) || EduCADCanvas.isPlotToolActive(handle.plot); },
         getPose: function () { return poseState; },
         learn: !window.educadClassroom,
+        learnCatalog: {
+          tutorials: function () {
+            return (typeof EduCADTutorial !== 'undefined' && typeof EduCADTutorial.catalog === 'function') ?
+              EduCADTutorial.catalog() : [];
+          },
+          models: function () {
+            return (typeof EduCADModels !== 'undefined' && typeof EduCADModels.categories === 'function') ?
+              EduCADModels.categories() : [];
+          },
+          onTutorial: function (id) { startTutorial(id); },
+          onModel: function (id) { loadDemo(id); },
+          showTutorials: function () {
+            return typeof window.educadGetSetting === 'function' ?
+              !!window.educadGetSetting('showTutorials') : true;
+          },
+          showDemos: function () {
+            return typeof window.educadGetSetting === 'function' ?
+              !!window.educadGetSetting('showDemos') : true;
+          }
+        },
         hasGeometry: sheetHasGeometry,
+        onStyleChange: function (code) {
+          if (BANK_BIS_CYCLE.indexOf(code) !== -1) {
+            if (selectedEntityId !== null) restyleSelectedEntity(code);
+            else { bankBisStyle = code; syncBankUI(); }
+          }
+        },
         onSync: updateOnboarding
       });
       handle.drafting = drafting;
@@ -6771,6 +7808,14 @@
         var settingsEmpty = document.getElementById('settings-empty');
         var settingsEmptyClear = document.getElementById('settings-empty-clear');
         var settingsReturnFocus = null;
+        var currentCategory = 'appearance';
+        var categoryPicker = document.getElementById('settings-category');
+        var settingsResults = document.getElementById('settings-results');
+        settingsNav.querySelectorAll('[data-settings-nav]').forEach(function (button) {
+          var id = button.dataset.settingsNav;
+          button.setAttribute('aria-controls', 'settings-sec-' + id);
+          categoryPicker.add(new Option(button.textContent.trim(), id));
+        });
         var sugActive = 0;
         var sugOpen = [];
         var cmdHistory = [];
@@ -6803,13 +7848,6 @@
 
         var COMMAND_KEYS = ['commandPreview', 'commandSuggestions', 'commandHistory'];
 
-        var INSPECTION_3D_SELECTS = ['modelStyle', 'modelColor', 'overlay', 'precision', 'textSize'];
-        var INSPECTION_3D_TOGGLES = ['coordinates', 'planeDistances', 'lengths', 'inclinations', 'planes', 'guides', 'labels'];
-
-        var INSPECTION_2D_SELECTS = ['overlay', 'view', 'precision', 'textSize'];
-        var INSPECTION_2D_GEOMETRY = ['points', 'lines', 'curves', 'construction'];
-        var INSPECTION_2D_READOUTS = ['comparisonDimensions', 'components', 'coordinates', 'offsets', 'lengths', 'angles', 'radii', 'curveProperties', 'dimensions', 'links', 'labels'];
-
         function applySettings() {
           var demos = EduCADSettings.get(settingsStore, 'showDemos');
           var tuts = EduCADSettings.get(settingsStore, 'showTutorials');
@@ -6827,13 +7865,22 @@
           if (drafting && typeof drafting.setLearnVisible === 'function') {
             drafting.setLearnVisible(demos || tuts);
           }
+          if (drafting && typeof drafting.refreshLearn === 'function') {
+            drafting.refreshLearn();
+          }
           var coordsEl = document.getElementById('coords-display');
           if (coordsEl) coordsEl.style.display = coords ? '' : 'none';
           if (drafting) drafting.preferences({
             guides: EduCADSettings.get(settingsStore, 'projectionGuides'),
             solid: EduCADSettings.get(settingsStore, 'solidPreview')
           });
-          if (spatialView) spatialView.setPreferences(EduCADSettings.getInspection(settingsStore));
+          var inspection = EduCADSettings.getInspection(settingsStore);
+          if (spatialView) spatialView.setPreferences(inspection);
+          else if (handle.solid) {
+            EduCADSolid.setAppearance(handle.solid.state, inspection);
+            handle.solid.scheduleDraw();
+          }
+          if (window.educadRef3d) window.educadRef3d.refreshAppearance();
           if (orthographicView) {
             orthographicView.setPreferences(EduCADSettings.getSheetInspection(settingsStore));
             if (typeof orthographicView.setPanelVisible === 'function') {
@@ -6852,8 +7899,8 @@
           renderLayer2(null, null);
         }
         handle.setInspectionPreferences = function (preferences) {
-          Object.keys(EduCADSettings.INSPECTION_FIELDS).forEach(function (key) {
-            EduCADSettings.setInspection(settingsStore, key, preferences[key]);
+          Object.keys(preferences).forEach(function (key) {
+            if (Object.hasOwn(EduCADSettings.INSPECTION_FIELDS, key)) EduCADSettings.setInspection(settingsStore, key, preferences[key]);
           });
           applySettings();
         };
@@ -6863,24 +7910,88 @@
           });
           applySettings();
         };
+        var draftingVisual = null;
+        var commandVisual = null;
+        var visual3d = null;
+        var visual2d = null;
+        function bindVisualFocus(target, visual, key) {
+          if (!target || !visual) return;
+          target.addEventListener('mouseenter', function () { visual.setFocus(key); });
+          target.addEventListener('focusin', function () { visual.setFocus(key); });
+          target.addEventListener('mouseleave', function () { visual.setFocus(null); });
+          target.addEventListener('focusout', function () { visual.setFocus(null); });
+        }
+        function syncDraftingVisual() {
+          if (!draftingVisual) return;
+          var slot = document.getElementById('settings-drafting');
+          if (!slot) return;
+          var roleSel = slot.querySelector('[aria-label="Drawing view"]');
+          var styleSel = slot.querySelector('[aria-label="Line style"]');
+          var layoutBtn = slot.querySelector('[data-action="layout"]');
+          var sideSel = slot.querySelector('[aria-label="Side view"]');
+          draftingVisual.render({
+            role: roleSel ? roleSel.value : 'AUTO',
+            style: styleSel ? styleSel.value : 'A',
+            three: !!(layoutBtn && layoutBtn.getAttribute('aria-pressed') === 'true'),
+            side: sideSel ? sideSel.value : 'left'
+          });
+        }
+        function mountDraftingVisual() {
+          if (draftingVisual || typeof EduCADSettingsVisuals === 'undefined') return;
+          var slot = document.getElementById('settings-drafting');
+          if (!slot) return;
+          draftingVisual = EduCADSettingsVisuals.createDraftingVisual();
+          slot.insertBefore(draftingVisual.el, slot.firstChild);
+          var roleSel = slot.querySelector('[aria-label="Drawing view"]');
+          var styleSel = slot.querySelector('[aria-label="Line style"]');
+          var layoutBtn = slot.querySelector('[data-action="layout"]');
+          var sideSel = slot.querySelector('[aria-label="Side view"]');
+          bindVisualFocus(roleSel && roleSel.closest('label'), draftingVisual, 'view');
+          bindVisualFocus(styleSel && styleSel.closest('label'), draftingVisual, 'style');
+          bindVisualFocus(layoutBtn, draftingVisual, 'layout');
+          bindVisualFocus((sideSel && sideSel.closest('label')) || sideSel, draftingVisual, 'side');
+          ['change', 'click'].forEach(function (evName) {
+            slot.addEventListener(evName, function () {
+              window.requestAnimationFrame(syncDraftingVisual);
+            });
+          });
+          syncDraftingVisual();
+        }
         function syncInspectionSettings() {
           if (!settingsPanel) return;
           settingsPanel.querySelectorAll('[data-settings-key]').forEach(function (input) {
             var key = input.getAttribute('data-settings-key');
-            if (EduCADSettings.isValidKey(key)) input.checked = EduCADSettings.get(settingsStore, key);
+            if (EduCADSettings.isValidKey(key)) {
+              var on = EduCADSettings.get(settingsStore, key);
+              input.checked = on;
+              var thumbRow = input.closest('.settings-row-has-thumb');
+              if (thumbRow) thumbRow.setAttribute('data-enabled', String(on));
+            }
           });
           var preferences = EduCADSettings.getInspection(settingsStore);
+          drawAppearanceSample(preferences);
+          if (visual3d) visual3d.render(preferences);
           settingsPanel.querySelectorAll('[data-inspection-key]').forEach(function (input) {
             var value = preferences[input.dataset.inspectionKey];
             if (input.type === 'checkbox') input.checked = value;
             else input.value = String(value);
+            if (input.type === 'color') input.closest('label').hidden = preferences.modelColor !== 'custom';
           });
           var sheetPreferences = EduCADSettings.getSheetInspection(settingsStore);
+          if (visual2d) visual2d.render(sheetPreferences);
           settingsPanel.querySelectorAll('[data-sheet-inspection-key]').forEach(function (input) {
             var value = sheetPreferences[input.dataset.sheetInspectionKey];
             if (input.type === 'checkbox') input.checked = value;
             else input.value = String(value);
           });
+          if (commandVisual) {
+            commandVisual.render({
+              commandPreview: EduCADSettings.get(settingsStore, 'commandPreview'),
+              commandSuggestions: EduCADSettings.get(settingsStore, 'commandSuggestions'),
+              commandHistory: EduCADSettings.get(settingsStore, 'commandHistory')
+            });
+          }
+          syncDraftingVisual();
         }
         function makeSettingsSection(id, title, desc) {
           var sec = document.createElement('section');
@@ -6900,11 +8011,15 @@
           sec.appendChild(head);
           return sec;
         }
-        function makeSubgroupTitle(text) {
-          var el = document.createElement('div');
-          el.className = 'settings-subgroup-title';
-          el.textContent = text;
-          return el;
+        function addSettingsGroup(section, title, content) {
+          var group = document.createElement('details');
+          group.className = 'settings-card';
+          group.name = section.dataset.settingsSection;
+          group.open = !section.querySelector('details');
+          var summary = document.createElement('summary');
+          summary.textContent = title;
+          group.append(summary, content);
+          section.appendChild(group);
         }
         function makeToggleRow(title, desc, checked, attrName, attrVal, onChange) {
           var row = document.createElement('label');
@@ -6955,44 +8070,105 @@
           wrap.appendChild(sel);
           return wrap;
         }
+        function drawAppearanceSample(preferences) {
+          if (settingsPanel.hidden || typeof EduCADSolid === 'undefined') return;
+          var sample = document.getElementById('settings-model-sample');
+          var ctx = sample.getContext('2d');
+          if (!ctx) return;
+          var size = 120;
+          var scale = Math.max(1, window.devicePixelRatio || 1);
+          var px = Math.round(size * scale);
+          if (sample.width !== px || sample.height !== px) {
+            sample.width = px;
+            sample.height = px;
+          }
+          ctx.setTransform(scale, 0, 0, scale, 0, 0);
+          var state = EduCADSolid.createSolidState({ size: size });
+          EduCADSolid.setAppearance(state, preferences);
+          ctx.clearRect(0, 0, size, size);
+          EduCADSolid.render(ctx, state);
+        }
+        function buildModelFields() {
+          var fields = document.getElementById('settings-model-fields');
+          fields.replaceChildren();
+          var preferences = EduCADSettings.getInspection(settingsStore);
+          var names = { outlined: 'Shaded with edges', theme: 'Workspace theme' };
+          ['modelStyle', 'modelColor'].forEach(function (key) {
+            var field = EduCADSettings.INSPECTION_FIELDS[key];
+            var row = makeSelectField(field.label, field.options, preferences[key], 'inspectionKey', key,
+              function (value) { return names[value] || value.charAt(0).toUpperCase() + value.slice(1); },
+              function (value) { EduCADSettings.setInspection(settingsStore, key, value); applySettings(); });
+            row.dataset.searchText += key === 'modelStyle' ? ' wire frame surface' : ' color palette';
+            fields.appendChild(row);
+          });
+          var label = document.createElement('label');
+          label.className = 'settings-select-field';
+          label.setAttribute('data-search-text', 'custom colour color hex picker 3d model');
+          var caption = document.createElement('span');
+          caption.className = 'settings-select-label';
+          caption.textContent = EduCADSettings.INSPECTION_FIELDS.modelCustomColor.label;
+          var picker = document.createElement('input');
+          picker.type = 'color';
+          picker.dataset.inspectionKey = 'modelCustomColor';
+          picker.value = preferences.modelCustomColor;
+          function onPickColor() {
+            EduCADSettings.setInspection(settingsStore, 'modelCustomColor', picker.value);
+            applySettings();
+          }
+          picker.addEventListener('input', onPickColor);
+          picker.addEventListener('change', onPickColor);
+          label.append(caption, picker);
+          fields.appendChild(label);
+        }
+        if (window.EduCADTheme) window.EduCADTheme.onChange(function () {
+          drawAppearanceSample(EduCADSettings.getInspection(settingsStore));
+          if (window.educadRef3d) window.educadRef3d.refreshAppearance();
+        });
         function buildSettingsRows() {
           if (!settingsRows) return;
           settingsRows.innerHTML = '';
+          buildModelFields();
+          mountDraftingVisual();
+          var hasVisuals = typeof EduCADSettingsVisuals !== 'undefined';
 
           var workspaceSec = makeSettingsSection('workspace', 'Workspace', 'Viewport overlays, projection guides, and learning aids');
-          var workspaceCard = document.createElement('div');
-          workspaceCard.className = 'settings-card';
           WORKSPACE_GROUPS.forEach(function (group) {
-            var sub = makeSubgroupTitle(group.title);
             var list = document.createElement('div');
             list.className = 'settings-list';
             list.setAttribute('data-settings-group', '');
             group.keys.forEach(function (key) {
-              list.appendChild(makeToggleRow(
+              var checked = EduCADSettings.get(settingsStore, key);
+              var row = makeToggleRow(
                 EduCADSettings.labelFor(key),
                 SETTING_DESCRIPTIONS[key] || '',
-                EduCADSettings.get(settingsStore, key),
+                checked,
                 'data-settings-key',
                 key,
-                function (checked) {
-                  EduCADSettings.set(settingsStore, key, checked);
+                function (isChecked) {
+                  EduCADSettings.set(settingsStore, key, isChecked);
                   applySettings();
                 }
-              ));
+              );
+              if (hasVisuals) {
+                row.classList.add('settings-row-has-thumb');
+                row.setAttribute('data-enabled', String(checked));
+                row.insertBefore(EduCADSettingsVisuals.createWorkspaceThumb(key), row.firstChild);
+              }
+              list.appendChild(row);
             });
-            workspaceCard.appendChild(sub);
-            workspaceCard.appendChild(list);
+            addSettingsGroup(workspaceSec, group.title, list);
           });
-          workspaceSec.appendChild(workspaceCard);
           settingsRows.appendChild(workspaceSec);
 
           var cmdSec = makeSettingsSection('command', 'Command Line', 'Typing assistance and history in the / command bar');
           var cmdCard = document.createElement('div');
           cmdCard.className = 'settings-card';
+          commandVisual = hasVisuals ? EduCADSettingsVisuals.createCommandVisual() : null;
+          if (commandVisual) cmdCard.appendChild(commandVisual.el);
           var cmdList = document.createElement('div');
           cmdList.className = 'settings-list';
           COMMAND_KEYS.forEach(function (key) {
-            cmdList.appendChild(makeToggleRow(
+            var cmdRow = makeToggleRow(
               EduCADSettings.labelFor(key),
               SETTING_DESCRIPTIONS[key] || '',
               EduCADSettings.get(settingsStore, key),
@@ -7002,217 +8178,137 @@
                 EduCADSettings.set(settingsStore, key, checked);
                 applySettings();
               }
-            ));
+            );
+            bindVisualFocus(cmdRow, commandVisual, key);
+            cmdList.appendChild(cmdRow);
           });
           cmdCard.appendChild(cmdList);
           cmdSec.appendChild(cmdCard);
           settingsRows.appendChild(cmdSec);
 
-          var inspect3dSec = makeSettingsSection('inspection-3d', '3D Spatial Inspection', 'Measurements, reference planes, and label display on the 3D model');
-          var inspect3dCard = document.createElement('div');
-          inspect3dCard.className = 'settings-card';
-          var preferences = EduCADSettings.getInspection(settingsStore);
-          inspect3dCard.appendChild(makeSubgroupTitle('Display & formatting'));
-          var select3dGrid = document.createElement('div');
-          select3dGrid.className = 'settings-select-grid';
-          INSPECTION_3D_SELECTS.forEach(function (key) {
-            var field = EduCADSettings.INSPECTION_FIELDS[key];
-            if (!field) return;
-            select3dGrid.appendChild(makeSelectField(
-              field.label,
-              field.options,
-              preferences[key],
-              'inspectionKey',
-              key,
-              function (value) {
-                return key === 'textSize'
-                  ? ({ 11: 'Small', 13: 'Medium', 15: 'Large' })[value]
-                  : String(value).charAt(0).toUpperCase() + String(value).slice(1);
-              },
-              function (raw) {
-                var val = typeof field.default === 'number' ? Number(raw) : raw;
-                EduCADSettings.setInspection(settingsStore, key, val);
-                applySettings();
-              }
-            ));
-          });
-          inspect3dCard.appendChild(select3dGrid);
-          inspect3dCard.appendChild(makeSubgroupTitle('Readouts & overlays'));
-          var toggle3dGrid = document.createElement('div');
-          toggle3dGrid.className = 'settings-toggle-grid';
-          INSPECTION_3D_TOGGLES.forEach(function (key) {
-            var field = EduCADSettings.INSPECTION_FIELDS[key];
-            if (!field) return;
-            toggle3dGrid.appendChild(makeToggleRow(
-              field.label,
-              '',
-              preferences[key],
-              'data-inspection-key',
-              key,
-              function (checked) {
-                EduCADSettings.setInspection(settingsStore, key, checked);
-                applySettings();
-              }
-            ));
-          });
-          inspect3dCard.appendChild(toggle3dGrid);
-          inspect3dSec.appendChild(inspect3dCard);
-          settingsRows.appendChild(inspect3dSec);
-
-          var inspect2dSec = makeSettingsSection('inspection-2d', '2D Orthographic Inspection', 'View scope, entity filters, and measurement readouts on the 2D sheet');
-          var inspect2dCard = document.createElement('div');
-          inspect2dCard.className = 'settings-card';
-          var sheetPreferences = EduCADSettings.getSheetInspection(settingsStore);
-          inspect2dCard.appendChild(makeSubgroupTitle('Display & scope'));
-          var select2dGrid = document.createElement('div');
-          select2dGrid.className = 'settings-select-grid';
-          INSPECTION_2D_SELECTS.forEach(function (key) {
-            var field = EduCADSettings.SHEET_INSPECTION_FIELDS[key];
-            if (!field) return;
-            select2dGrid.appendChild(makeSelectField(
-              field.label,
-              field.options,
-              sheetPreferences[key],
-              'sheetInspectionKey',
-              key,
-              function (value) {
-                if (key === 'textSize') return ({ 11: 'Small', 13: 'Medium', 15: 'Large' })[value];
-                if (key === 'view') return ({ all: 'All views', elevation: 'Front', plan: 'Top', profile: 'Side' })[value];
-                return String(value).charAt(0).toUpperCase() + String(value).slice(1);
-              },
-              function (raw) {
-                var val = typeof field.default === 'number' ? Number(raw) : raw;
-                EduCADSettings.setSheetInspection(settingsStore, key, val);
-                applySettings();
-              }
-            ));
-          });
-          inspect2dCard.appendChild(select2dGrid);
-          inspect2dCard.appendChild(makeSubgroupTitle('Geometry included'));
-          var geom2dGrid = document.createElement('div');
-          geom2dGrid.className = 'settings-toggle-grid';
-          INSPECTION_2D_GEOMETRY.forEach(function (key) {
-            var field = EduCADSettings.SHEET_INSPECTION_FIELDS[key];
-            if (!field) return;
-            geom2dGrid.appendChild(makeToggleRow(
-              field.label,
-              '',
-              sheetPreferences[key],
-              'data-sheet-inspection-key',
-              key,
-              function (checked) {
-                EduCADSettings.setSheetInspection(settingsStore, key, checked);
-                applySettings();
-              }
-            ));
-          });
-          inspect2dCard.appendChild(geom2dGrid);
-          inspect2dCard.appendChild(makeSubgroupTitle('Measurements & overlays'));
-          var readout2dGrid = document.createElement('div');
-          readout2dGrid.className = 'settings-toggle-grid';
-          INSPECTION_2D_READOUTS.forEach(function (key) {
-            var field = EduCADSettings.SHEET_INSPECTION_FIELDS[key];
-            if (!field) return;
-            readout2dGrid.appendChild(makeToggleRow(
-              field.label,
-              '',
-              sheetPreferences[key],
-              'data-sheet-inspection-key',
-              key,
-              function (checked) {
-                EduCADSettings.setSheetInspection(settingsStore, key, checked);
-                applySettings();
-              }
-            ));
-          });
-          inspect2dCard.appendChild(readout2dGrid);
-          inspect2dSec.appendChild(inspect2dCard);
-          settingsRows.appendChild(inspect2dSec);
-
-          if (settingsSearch && settingsSearch.value) filterSettings(settingsSearch.value);
-        }
-        function setActiveSettingsNav(sectionId) {
-          if (!settingsNav) return;
-          settingsNav.querySelectorAll('[data-settings-nav]').forEach(function (btn) {
-            var active = btn.getAttribute('data-settings-nav') === sectionId;
-            if (active) btn.setAttribute('aria-current', 'true');
-            else btn.removeAttribute('aria-current');
-          });
-        }
-        function updateScrollSpy() {
-          if (!settingsMain || !settingsPanel || settingsPanel.hidden) return;
-          var sections = settingsPanel.querySelectorAll('.settings-section:not([hidden])');
-          if (!sections.length) return;
-          var containerTop = settingsMain.getBoundingClientRect().top;
-          var activeId = sections[0].getAttribute('data-settings-section');
-          for (var i = 0; i < sections.length; i++) {
-            var top = sections[i].getBoundingClientRect().top - containerTop;
-            if (top <= 80) activeId = sections[i].getAttribute('data-settings-section');
-          }
-          if (settingsMain.scrollTop + settingsMain.clientHeight >= settingsMain.scrollHeight - 24) {
-            activeId = sections[sections.length - 1].getAttribute('data-settings-section');
-          }
-          setActiveSettingsNav(activeId);
-        }
-        function filterSettings(rawQuery) {
-          if (!settingsPanel) return;
-          var query = String(rawQuery || '').trim().toLowerCase();
-          if (settingsSearchClear) settingsSearchClear.hidden = query === '';
-          var visibleSections = 0;
-          settingsPanel.querySelectorAll('.settings-section').forEach(function (sec) {
-            var secId = sec.getAttribute('data-settings-section');
-            var navBtn = settingsNav ? settingsNav.querySelector('[data-settings-nav="' + secId + '"]') : null;
-            if (!query) {
-              sec.hidden = false;
-              sec.querySelectorAll('[data-search-text], .settings-subgroup-title, .settings-select-grid, .settings-toggle-grid, .settings-list').forEach(function (el) {
-                el.hidden = false;
-              });
-              if (navBtn) navBtn.hidden = false;
-              visibleSections++;
-              return;
+          function buildInspection(id, title, description, fields, preferences, setter, sheet, groups, visual, descriptions) {
+            var section = makeSettingsSection(id, title, description);
+            if (visual) {
+              var visCard = document.createElement('div');
+              visCard.className = 'settings-card settings-visual-card';
+              visCard.appendChild(visual.el);
+              section.appendChild(visCard);
             }
-            var headText = (sec.querySelector('.settings-section-head') ? sec.querySelector('.settings-section-head').textContent : '').toLowerCase();
-            var sectionMatches = headText.indexOf(query) !== -1;
-            var items = sec.querySelectorAll('[data-search-text]');
-            var anyMatch = sectionMatches;
-            if (items.length > 0) {
-              items.forEach(function (item) {
-                var hay = (item.getAttribute('data-search-text') || item.textContent || '').toLowerCase();
-                var hit = sectionMatches || hay.indexOf(query) !== -1;
-                item.hidden = !hit;
-                if (hit) anyMatch = true;
+            groups.forEach(function ([groupName, keys]) {
+              var grid = document.createElement('div');
+              grid.className = fields[keys[0]].options ? 'settings-select-grid' : 'settings-toggle-grid';
+              keys.forEach(function (key) {
+                var field = fields[key];
+                function change(value) {
+                  setter(settingsStore, key, typeof field.default === 'number' ? Number(value) : value);
+                  applySettings();
+                  if (visual) visual.setFocus(key);
+                }
+                var row;
+                if (field.options) {
+                  row = makeSelectField(field.label, field.options, preferences[key],
+                    sheet ? 'sheetInspectionKey' : 'inspectionKey', key, function (value) {
+                      if (key === 'textSize') return ({ 11: 'Small', 13: 'Medium', 15: 'Large' })[value];
+                      if (key === 'view') return ({ all: 'All views', elevation: 'Front', plan: 'Top', profile: 'Side' })[value];
+                      return String(value).charAt(0).toUpperCase() + String(value).slice(1);
+                    }, change);
+                  if (descriptions && descriptions[key]) {
+                    row.dataset.searchText += ' ' + descriptions[key].toLowerCase();
+                  }
+                } else {
+                  row = makeToggleRow(field.label, (descriptions && descriptions[key]) || '', preferences[key],
+                    sheet ? 'data-sheet-inspection-key' : 'data-inspection-key', key, change);
+                }
+                bindVisualFocus(row, visual, key);
+                grid.appendChild(row);
               });
-            } else {
-              var bodyText = (sec.textContent || '').toLowerCase();
-              anyMatch = bodyText.indexOf(query) !== -1;
-            }
-            sec.querySelectorAll('.settings-select-grid, .settings-toggle-grid, .settings-list').forEach(function (groupEl) {
-              var children = groupEl.querySelectorAll('[data-search-text]');
-              if (!children.length) return;
-              var hasVisible = false;
-              for (var k = 0; k < children.length; k++) {
-                if (!children[k].hidden) { hasVisible = true; break; }
-              }
-              groupEl.hidden = !hasVisible;
-              var prev = groupEl.previousElementSibling;
-              if (prev && prev.classList.contains('settings-subgroup-title')) {
-                prev.hidden = !hasVisible;
-              }
+              addSettingsGroup(section, groupName, grid);
             });
-            sec.hidden = !anyMatch;
-            if (navBtn) navBtn.hidden = !anyMatch;
-            if (anyMatch) visibleSections++;
+            settingsRows.appendChild(section);
+          }
+          visual3d = hasVisuals ? EduCADSettingsVisuals.create3DVisual() : null;
+          visual2d = hasVisuals ? EduCADSettingsVisuals.create2DVisual() : null;
+          buildInspection('inspection-3d', '3D measurements', 'Measurements on the model in View and Pose',
+            EduCADSettings.INSPECTION_FIELDS, EduCADSettings.getInspection(settingsStore), EduCADSettings.setInspection, false, [
+              ['Points and edges', ['coordinates', 'planeDistances', 'lengths', 'inclinations']],
+              ['Planes, guides and labels', ['planes', 'guides', 'labels']],
+              ['Display and precision', ['overlay', 'precision', 'textSize']]
+            ], visual3d, hasVisuals ? EduCADSettingsVisuals.INSPECTION_3D_DESCRIPTIONS : null);
+          buildInspection('inspection-2d', 'Sheet measurements', 'Dimensions on the orthographic drawing',
+            EduCADSettings.SHEET_INSPECTION_FIELDS, EduCADSettings.getSheetInspection(settingsStore), EduCADSettings.setSheetInspection, true, [
+              ['Views and formatting', ['overlay', 'view', 'precision', 'textSize']],
+              ['Geometry to inspect', ['points', 'lines', 'curves', 'construction']],
+              ['Lengths, angles and curves', ['coordinates', 'offsets', 'lengths', 'angles', 'radii', 'curveProperties']],
+              ['Dimension comparisons', ['comparisonDimensions', 'components']],
+              ['Guides and labels', ['dimensions', 'links', 'labels']]
+            ], visual2d, hasVisuals ? EduCADSettingsVisuals.SHEET_INSPECTION_DESCRIPTIONS : null);
+          syncInspectionSettings();
+          showSettingsPage();
+        }
+        function showSettingsPage() {
+          var query = settingsSearch.value.trim().toLowerCase();
+          var terms = query.split(/\s+/);
+          settingsSearchClear.hidden = !query;
+          settingsResults.replaceChildren();
+          settingsPanel.querySelectorAll('[data-settings-section]').forEach(function (section) {
+            section.hidden = !!query || section.dataset.settingsSection !== currentCategory;
+            if (!query) return;
+            var category = section.querySelector('h2').textContent;
+            var list = document.createElement('div');
+            list.className = 'settings-card';
+            section.querySelectorAll('input, select, button, a[href]').forEach(function (control) {
+              var label = control.closest('label, [data-search-text]');
+              if (control.disabled || control.hidden || (label && label.hidden)) return;
+              var title = label && label.querySelector('.settings-row-title, .settings-select-label, .settings-theme-name');
+              var name = title ? title.textContent : control.getAttribute('aria-label') || control.textContent.trim();
+              var group = control.closest('details');
+              var groupName = group ? group.querySelector('summary').textContent : '';
+              var keywords = label ? label.dataset.searchText || '' : '';
+              var haystack = [category, section.dataset.settingsSection, groupName, name, keywords, control.textContent].join(' ').toLowerCase();
+              if (!terms.every(function (term) { return haystack.includes(term); })) return;
+              var result = document.createElement('button');
+              result.type = 'button';
+              result.className = 'settings-result';
+              result.textContent = name;
+              if (groupName) {
+                var context = document.createElement('small');
+                context.textContent = groupName;
+                result.appendChild(context);
+              }
+              result.addEventListener('click', function () {
+                selectSettingsCategory(section.dataset.settingsSection);
+                if (group) group.open = true;
+                control.focus();
+              });
+              list.appendChild(result);
+            });
+            if (list.childElementCount) {
+              var heading = document.createElement('h2');
+              heading.className = 'settings-section-title';
+              heading.textContent = category;
+              settingsResults.append(heading, list);
+            }
           });
-          if (settingsEmpty) settingsEmpty.hidden = visibleSections > 0;
-          updateScrollSpy();
+          settingsResults.hidden = !query || !settingsResults.childElementCount;
+          settingsEmpty.hidden = !query || !!settingsResults.childElementCount;
+          categoryPicker.value = query ? '' : currentCategory;
+          settingsNav.querySelectorAll('[data-settings-nav]').forEach(function (button) {
+            if (!query && button.dataset.settingsNav === currentCategory) button.setAttribute('aria-current', 'true');
+            else button.removeAttribute('aria-current');
+          });
+          settingsMain.scrollTop = 0;
+        }
+        function selectSettingsCategory(id) {
+          currentCategory = id;
+          settingsSearch.value = '';
+          showSettingsPage();
         }
         function openSettings() {
           if (!settingsPanel) return;
           settingsReturnFocus = document.activeElement;
           settingsPanel.hidden = false;
           syncInspectionSettings();
-          if (settingsMain) settingsMain.scrollTop = 0;
-          setActiveSettingsNav('appearance');
+          selectSettingsCategory(currentCategory);
           if (settingsCloseFocusTarget()) settingsCloseFocusTarget().focus();
         }
         function settingsCloseFocusTarget() {
@@ -7223,7 +8319,7 @@
           settingsPanel.hidden = true;
           if (settingsSearch && settingsSearch.value) {
             settingsSearch.value = '';
-            filterSettings('');
+            showSettingsPage();
           }
           if (settingsReturnFocus && typeof settingsReturnFocus.focus === 'function' &&
               settingsReturnFocus.offsetParent !== null) {
@@ -7255,30 +8351,28 @@
           settingsNav.addEventListener('click', function (event) {
             var btn = event.target && event.target.closest ? event.target.closest('[data-settings-nav]') : null;
             if (!btn) return;
-            var targetId = btn.getAttribute('data-settings-nav');
-            var sec = document.getElementById('settings-sec-' + targetId);
-            if (!sec) return;
-            if (sec.hidden && settingsSearch && settingsSearch.value) {
-              settingsSearch.value = '';
-              filterSettings('');
-            }
-            setActiveSettingsNav(targetId);
-            sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            selectSettingsCategory(btn.dataset.settingsNav);
           });
         }
-        if (settingsMain) {
-          settingsMain.addEventListener('scroll', updateScrollSpy, { passive: true });
-        }
+        categoryPicker.addEventListener('change', function () { selectSettingsCategory(categoryPicker.value); });
         if (settingsSearch) {
           settingsSearch.addEventListener('input', function () {
-            filterSettings(settingsSearch.value);
+            showSettingsPage();
+          });
+          settingsSearch.addEventListener('keydown', function (event) {
+            if (event.isComposing || (event.key !== 'Enter' && event.key !== 'ArrowDown')) return;
+            var first = settingsResults.querySelector('button');
+            if (!first) return;
+            event.preventDefault();
+            if (event.key === 'Enter') first.click();
+            else first.focus();
           });
         }
         if (settingsSearchClear) {
           settingsSearchClear.addEventListener('click', function () {
             if (!settingsSearch) return;
             settingsSearch.value = '';
-            filterSettings('');
+            showSettingsPage();
             settingsSearch.focus();
           });
         }
@@ -7286,7 +8380,7 @@
           settingsEmptyClear.addEventListener('click', function () {
             if (!settingsSearch) return;
             settingsSearch.value = '';
-            filterSettings('');
+            showSettingsPage();
             settingsSearch.focus();
           });
         }
@@ -7295,7 +8389,7 @@
           if (e.key === 'Escape') {
             if (settingsSearch && document.activeElement === settingsSearch && settingsSearch.value) {
               settingsSearch.value = '';
-              filterSettings('');
+              showSettingsPage();
             } else {
               hideSettings();
             }
@@ -7770,6 +8864,7 @@
 
 
         window.addEventListener('keydown', function (e) {
+          if (tutorialActive()) return;
           if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
           if (handle.sel.editing !== null) return;
           var ae = (typeof document !== 'undefined') ? document.activeElement : null;
@@ -7891,6 +8986,14 @@
               }
               return true;
             },
+            getModels: function () {
+              return (typeof EduCADModels !== 'undefined' && typeof EduCADModels.categories === 'function') ?
+                EduCADModels.categories() : [];
+            },
+            getTutorials: function () {
+              return (typeof EduCADTutorial !== 'undefined' && typeof EduCADTutorial.catalog === 'function') ?
+                EduCADTutorial.catalog() : [];
+            },
             openSettings: function () {
               if (typeof handle.openSettings === 'function') {
                 handle.openSettings();
@@ -7928,6 +9031,6 @@
 
   <script src="lib/educad-saves-ui.js"></script>
   <script src="lib/educad-sets-ui.js"></script>
-  <script src="lib/educad-ref3d-ui.js"></script>
+  <script src="lib/educad-ref3d-ui.js?v=model-appearance-20261127"></script>
 </body>
 </html>

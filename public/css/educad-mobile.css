@@ -829,6 +829,9 @@ body.mobile-layout #tutorial-panel {
   right: 8px;
   max-width: none;
 }
+body.mobile-layout #tut-keys {
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+}
 body.mobile-layout #cmd-bar {
   width: calc(100vw - 16px);
   bottom: calc(120px + env(safe-area-inset-bottom, 0px));
